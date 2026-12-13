@@ -574,7 +574,7 @@
   <!-- =========================================================================
        AI Support Chatbot Overlay Widget
        ========================================================================= -->
-  <div class="chatbot" id="chatbotWidget" data-chat-webhook="">
+  <div class="chatbot" id="chatbotWidget" data-api-url="">
     <section
       class="chatbot-panel"
       id="chatbotPanel"
@@ -591,9 +591,9 @@
           </div>
           <div class="chatbot-identity">
             <h2 class="chatbot-title" id="chatbotTitle">PORTFOLIO ASSISTANT</h2>
-            <p class="chatbot-status">
-              <span class="chatbot-status-dot" aria-hidden="true"></span>
-              <span>ONLINE</span>
+            <p class="chatbot-status" id="chatbotStatus">
+              <span class="chatbot-status-dot" id="chatbotStatusDot" aria-hidden="true"></span>
+              <span id="chatbotStatusText">CHECKING...</span>
             </p>
           </div>
         </div>
@@ -602,8 +602,8 @@
             class="chatbot-icon-btn"
             id="chatbotClear"
             type="button"
-            aria-label="Reset conversation"
-            title="Reset conversation"
+            aria-label="Clear chat"
+            title="Clear chat"
           >
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
