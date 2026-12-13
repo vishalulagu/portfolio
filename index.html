@@ -17,9 +17,11 @@
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="apple-touch-icon" href="./favicon.png">
   <link rel="preload" href="./caveat-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/OpenMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/OpenMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="./script.js" defer></script>
   <script type="application/ld+json">
@@ -35,7 +37,7 @@
         "addressRegion": "Tamil Nadu",
         "addressCountry": "IN"
       },
-      "knowsAbout": ["Python", "FastAPI", "LLM API Integration", "Agentic AI", "n8n", "Docker"],
+      "knowsAbout": ["Python", "FastAPI", "LangChain", "LangGraph", "Agentic AI", "n8n", "Docker"],
       "sameAs": [
         "https://github.com/vishalulagu",
         "https://www.linkedin.com/in/vishalulagu"
@@ -69,7 +71,7 @@
         <a class="nav-link" data-nav href="#skills">SKILLS</a>
         <a class="nav-link" data-nav href="#projects">PROJECTS</a>
         <a class="nav-link" data-nav href="#certifications">CERTIFICATIONS</a>
-        <a class="btn btn--nav" href="#contact">GET IN TOUCH <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--nav" href="#contact">GET IN TOUCH <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
       </nav>
 
       <button class="btn menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
@@ -83,7 +85,7 @@
         <a class="mobile-link" data-nav href="#skills">SKILLS</a>
         <a class="mobile-link" data-nav href="#projects">PROJECTS</a>
         <a class="mobile-link" data-nav href="#certifications">CERTIFICATIONS</a>
-        <a class="btn mobile-cta" href="#contact">GET IN TOUCH <span aria-hidden="true">↗</span></a>
+        <a class="btn mobile-cta" href="#contact">GET IN TOUCH <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
       </nav>
     </div>
   </header>
@@ -104,7 +106,7 @@
           </div>
 
           <div class="hero-actions" role="group" aria-label="Primary actions">
-            <a class="btn btn--primary" href="#projects">View Projects <span aria-hidden="true">↗</span></a>
+            <a class="btn btn--primary" href="#projects">View Projects <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
             <div class="hero-social-links" role="group" aria-label="Social and contact links">
               <a class="btn btn--icon-square" href="mailto:vishalulagu@gmail.com" aria-label="Email Vishal" title="Email: vishalulagu@gmail.com">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -363,7 +365,7 @@
             <p class="section-label">02 / TECHNICAL SKILLS</p>
             <h2 id="skills-title">Tools I build with.</h2>
           </div>
-          <p class="skills-note"><span>15 DISCIPLINES</span><span>3 CATEGORIES</span></p>
+          <p class="skills-note"><span>12 DISCIPLINES</span><span>3 CATEGORIES</span></p>
         </div>
 
         <div class="skills-toolbar">
@@ -373,7 +375,7 @@
             <button class="btn btn--filter" type="button" data-filter="web" aria-pressed="false">WEB &amp; UI</button>
             <button class="btn btn--filter" type="button" data-filter="tools" aria-pressed="false">TOOLS</button>
           </div>
-          <p class="skill-count" data-skill-count aria-live="polite" aria-label="Showing 15 of 15 skills">15 / 15</p>
+          <p class="skill-count" data-skill-count aria-live="polite" aria-label="Showing 12 of 12 skills">12 / 12</p>
         </div>
 
         <ul class="skills-grid" aria-label="Technical skills">
@@ -386,16 +388,12 @@
             <span class="skill-name">FastAPI</span>
           </li>
           <li class="skill-tile" data-cats="ai">
-            <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" focusable="false"><rect x="3" y="4" width="18" height="16"/><path d="M3 8h18M7 12l3 2.5L7 17M12.5 17H17"/></svg></span>
-            <span class="skill-name">Rich</span>
+            <span class="skill-icon skill-icon--wide" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M6.0988 5.9175C2.7359 5.9175 0 8.6462 0 12s2.736 6.0825 6.0988 6.0825h11.8024C21.2641 18.0825 24 15.3538 24 12s-2.736-6.0825-6.0988-6.0825ZM5.9774 7.851c.493.0124 1.02.2496 1.273.6228.3673.4592.4778 1.0668.8944 1.4932.5604.6118 1.199 1.1505 1.7161 1.802.4892.5954.8386 1.2937 1.1436 1.9975.1244.2335.1257.5202.31.7197.0908.1204.5346.4483.4383.5645.0555.1204.4702.286.3263.4027-.1944.04-.4129.0476-.5616-.1074-.0549.126-.183.0596-.2819.0432a4 4 0 0 0-.025.0736c-.3288.0219-.5754-.3126-.732-.565-.3111-.168-.6642-.2702-.982-.446-.0182.2895.0452.6485-.231.8353-.014.5565.8436.0656.9222.4804-.061.0067-.1286-.0095-.1774.0373-.2239.2172-.4805-.1645-.7385-.007-.3464.174-.3808.3161-.8096.352-.0237-.0359-.0143-.0592.0059-.0811.1207-.1399.1295-.3046.3356-.3643-.2122-.0334-.3899.0833-.5686.1757-.2323.095-.2304-.2141-.5878.0164-.0396-.0322-.0208-.0615.0018-.0864.0908-.1107.2102-.127.345-.1208-.663-.3686-.9751.4507-1.2813.0432-.092.0243-.1265.1068-.1845.1652-.05-.0548-.0123-.1212-.0099-.1857-.0598-.028-.1356-.041-.1179-.1366-.1171-.0395-.1988.0295-.286.0952-.0787-.0608.0532-.1492.0776-.2125.0702-.1216.23-.025.3111-.1126.2306-.1308.552.0814.8155.0455.203.0255.4544-.1825.3526-.39-.2171-.2767-.179-.6386-.1839-.9695-.0268-.1929-.491-.4382-.6252-.6462-.1659-.1873-.295-.4047-.4243-.6182-.4666-.9008-.3198-2.0584-.9077-2.8947-.266.1466-.6125.0774-.8418-.119-.1238.1125-.1292.2598-.139.4161-.297-.2962-.2593-.8559-.022-1.1855.0969-.1302.2127-.2373.342-.3316.0292-.0213.0391-.0419.0385-.0747.1174-.5267.5764-.7391 1.0694-.7267m12.4071.46c.5575 0 1.0806.2159 1.474.6082s.61.9145.61 1.4704c0 .556-.2167 1.078-.61 1.4698v.0006l-.902.8995a2.08 2.08 0 0 1-.8597.5166l-.0164.0047-.0058.0164a2.05 2.05 0 0 1-.474.7308l-.9018.8995c-.3934.3924-.917.6083-1.4745.6083s-1.0806-.216-1.474-.6083c-.813-.8107-.813-2.1294 0-2.9402l.9019-.8995a2.056 2.056 0 0 1 .858-.5143l.017-.0053.0058-.0158a2.07 2.07 0 0 1 .4752-.7337l.9018-.8995c.3934-.3924.9171-.6083 1.4745-.6083zm0 .8965a1.18 1.18 0 0 0-.8388.3462l-.9018.8995a1.181 1.181 0 0 0-.3427.9252l.0053.0572c.0323.2652.149.5044.3374.6917.13.1296.2733.2114.4471.2686a.9.9 0 0 1 .014.1582.884.884 0 0 1-.2609.6304l-.0554.0554c-.3013-.1028-.5525-.253-.7794-.4792a2.06 2.06 0 0 1-.5761-1.0968l-.0099-.0578-.0461.0368a1.1 1.1 0 0 0-.0876.0794l-.9024.8995c-.4623.461-.4623 1.212 0 1.673.2311.2305.535.346.8394.3461.3043 0 .6077-.1156.8388-.3462l.9019-.8995c.4623-.461.4623-1.2113 0-1.673a1.17 1.17 0 0 0-.4367-.2749 1 1 0 0 1-.014-.1611c0-.2591.1023-.505.2901-.6923.3019.1028.57.2694.7962.495.3007.2999.4994.679.5756 1.0968l.0105.0578.0455-.0373a1.1 1.1 0 0 0 .0887-.0794l.902-.8996c.4622-.461.4628-1.2124 0-1.6735a1.18 1.18 0 0 0-.8395-.3462Zm-9.973 5.1567-.0006.0006c-.0793.3078-.1048.8318-.506.847-.033.1776.1228.2445.2655.1874.141-.0645.2081.0508.2557.1657.2177.0317.5394-.0725.5516-.3298-.325-.1867-.4253-.5418-.5662-.8709"/></svg></span>
+            <span class="skill-name">LangChain</span>
           </li>
           <li class="skill-tile" data-cats="ai">
-            <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M12 18v4"/><path d="M12 5V2"/></svg></span>
-            <span class="skill-name">LLM API Integration</span>
-          </li>
-          <li class="skill-tile" data-cats="ai">
-            <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
-            <span class="skill-name">Tool Calling</span>
+            <span class="skill-icon skill-icon--wide" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M6.099 5.88H17.9C21.264 5.88 24 8.625 24 12s-2.736 6.12-6.099 6.12H6.1C2.736 18.12 0 15.375 0 12s2.736-6.12 6.099-6.12Zm5.419 9.487c.148.156.367.148.561.108h.002c.09-.073-.038-.166-.16-.254-.074-.054-.145-.105-.166-.15.068-.083-.132-.27-.289-.417a1.539 1.539 0 0 1-.15-.151c-.11-.12-.155-.273-.2-.427a1.575 1.575 0 0 0-.11-.297c-.304-.708-.653-1.41-1.143-2.01-.315-.398-.674-.755-1.033-1.112-.232-.23-.463-.46-.683-.701-.226-.234-.362-.521-.499-.81-.114-.24-.228-.482-.396-.693-.507-.75-2.107-.955-2.342.105 0 .033-.01.054-.039.075-.13.095-.245.203-.342.334-.238.332-.274.895.022 1.193l.001-.02c.01-.15.02-.29.139-.399.228.198.576.268.841.12.32.46.422 1.015.525 1.572.085.464.17.93.382 1.341l.014.022c.124.208.25.419.41.6.059.09.178.187.297.284.157.128.314.256.329.366v.146c-.001.29-.002.59.184.83.103.208-.15.418-.352.392a.989.989 0 0 1-.354-.043c-.165-.04-.329-.08-.462-.003-.038.04-.091.042-.145.043-.064.002-.129.004-.167.07a.29.29 0 0 1-.045.066c-.042.051-.087.107-.033.149l.015-.011c.082-.063.16-.123.27-.085-.014.082.039.103.092.125l.027.012a.357.357 0 0 1-.008.057c-.009.046-.017.09.018.13a.605.605 0 0 0 .046-.056c.037-.046.073-.094.139-.11.144.192.289.112.471.012.206-.114.459-.253.81-.056-.135-.007-.255.01-.345.121-.023.025-.042.054-.002.087.207-.135.294-.086.375-.04.06.032.115.063.212.024l.07-.037c.155-.084.314-.17.499-.14-.139.04-.188.127-.242.223-.026.047-.054.097-.094.143-.021.021-.03.046-.007.082.29-.024.4-.098.548-.197.07-.047.15-.1.261-.157.124-.076.248-.028.368.02.13.05.255.1.371-.013.037-.035.083-.035.129-.036.016 0 .033 0 .05-.002-.037-.194-.24-.191-.448-.189-.24.003-.483.005-.475-.295.222-.152.224-.415.226-.665 0-.06 0-.119.005-.176.163.092.336.163.508.234.162.066.323.133.474.215.157.254.404.59.732.568.008-.026.016-.048.026-.074.019.003.039.008.059.014.086.021.178.045.223-.057zm6.429-2.886a1.014 1.014 0 0 0 1.729-.715 1.01 1.01 0 0 0-1.013-1.01c-.126 0-.25.023-.364.068l-.58-.848-.405.278.583.851a1.009 1.009 0 0 0 .05 1.376zm-1.818-2.744a1.014 1.014 0 0 0 1.42-.615 1.008 1.008 0 0 0-.845-1.293 1.015 1.015 0 0 0-1.095.712 1.008 1.008 0 0 0 .52 1.196zm0 5.867a1.015 1.015 0 0 0 1.42-.615 1.008 1.008 0 0 0-.845-1.293 1.015 1.015 0 0 0-1.095.712 1.008 1.008 0 0 0 .52 1.196zm.932-3.586v-.503h-1.55a1.003 1.003 0 0 0-.218-.412l.583-.864-.424-.28-.583.863a1.014 1.014 0 0 0-.333-.06c-.268 0-.525.106-.714.294a1.002 1.002 0 0 0 1.047 1.655l.583.864.42-.281-.579-.864c.104-.119.178-.26.217-.412z"/></svg></span>
+            <span class="skill-name">LangGraph</span>
           </li>
           <li class="skill-tile" data-cats="ai tools">
             <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M21.4737 5.6842c-1.1772 0-2.1663.8051-2.4468 1.8947h-2.8955c-1.235 0-2.289.893-2.492 2.111l-.1038.623a1.263 1.263 0 0 1-1.246 1.0555H11.289c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947s-2.1663.8051-2.4467 1.8947H4.973c-.2805-1.0896-1.2696-1.8947-2.4468-1.8947C1.1311 9.4737 0 10.6047 0 12s1.131 2.5263 2.5263 2.5263c1.1772 0 2.1663-.8051 2.4468-1.8947h1.4223c.2804 1.0896 1.2696 1.8947 2.4467 1.8947 1.1772 0 2.1663-.8051 2.4468-1.8947h1.0008a1.263 1.263 0 0 1 1.2459 1.0555l.1038.623c.203 1.218 1.257 2.111 2.492 2.111h.3692c.2804 1.0895 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263c-1.1772 0-2.1664.805-2.4468 1.8947h-.3692a1.263 1.263 0 0 1-1.246-1.0555l-.1037-.623A2.52 2.52 0 0 0 13.9607 12a2.52 2.52 0 0 0 .821-1.4794l.1038-.623a1.263 1.263 0 0 1 1.2459-1.0555h2.8955c.2805 1.0896 1.2696 1.8947 2.4468 1.8947 1.3952 0 2.5263-1.131 2.5263-2.5263s-1.131-2.5263-2.5263-2.5263m0 1.2632a1.263 1.263 0 0 1 1.2631 1.2631 1.263 1.263 0 0 1-1.2631 1.2632 1.263 1.263 0 0 1-1.2632-1.2632 1.263 1.263 0 0 1 1.2632-1.2631M2.5263 10.7368A1.263 1.263 0 0 1 3.7895 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 1.2632 12a1.263 1.263 0 0 1 1.2631-1.2632m6.3158 0A1.263 1.263 0 0 1 10.1053 12a1.263 1.263 0 0 1-1.2632 1.2632A1.263 1.263 0 0 1 7.579 12a1.263 1.263 0 0 1 1.2632-1.2632m10.1053 3.7895a1.263 1.263 0 0 1 1.2631 1.2632 1.263 1.263 0 0 1-1.2631 1.2631 1.263 1.263 0 0 1-1.2632-1.2631 1.263 1.263 0 0 1 1.2632-1.2632"/></svg></span>
@@ -412,14 +410,6 @@
           <li class="skill-tile" data-cats="web">
             <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z"/></svg></span>
             <span class="skill-name">Figma</span>
-          </li>
-          <li class="skill-tile" data-cats="web">
-            <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" focusable="false"><rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M9 9v11M15 9v11"/></svg></span>
-            <span class="skill-name">Wireframing</span>
-          </li>
-          <li class="skill-tile" data-cats="web">
-            <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" focusable="false"><rect x="3" y="3" width="9" height="9"/><rect x="12" y="12" width="9" height="9" stroke-dasharray="2 2"/><path d="M14 3h7v7M21 3l-6 6"/></svg></span>
-            <span class="skill-name">Prototyping</span>
           </li>
           <li class="skill-tile" data-cats="tools">
             <span class="skill-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg></span>
@@ -468,7 +458,7 @@
               <li>Built multi-provider LLM support, confirmation prompts for sensitive operations, session management, and error-recovery workflows.</li>
             </ul>
             <div class="project-actions">
-              <a class="btn" href="https://github.com/vishalulagu/Agent-MINI" target="_blank" rel="noopener noreferrer">Source Code <span aria-hidden="true">↗</span></a>
+              <a class="btn" href="https://github.com/vishalulagu/Agent-MINI" target="_blank" rel="noopener noreferrer">Source Code <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
             </div>
           </article>
 
@@ -486,8 +476,8 @@
               <li>Deployed the application on Vercel and resolved webhook integration, CORS, and request/response handling issues.</li>
             </ul>
             <div class="project-actions">
-              <a class="btn" href="https://hookchat-teal.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo <span aria-hidden="true">↗</span></a>
-              <a class="btn" href="https://github.com/vishal-ai-user/HOOKCHAT" target="_blank" rel="noopener noreferrer">Source Code <span aria-hidden="true">↗</span></a>
+              <a class="btn" href="https://hookchat-teal.vercel.app" target="_blank" rel="noopener noreferrer">Live Demo <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
+              <a class="btn" href="https://github.com/vishal-ai-user/HOOKCHAT" target="_blank" rel="noopener noreferrer">Source Code <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
             </div>
           </article>
         </div>
@@ -523,10 +513,22 @@
               <span class="cert-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" focusable="false"><path d="M3 8.5l3 3 7-7"/></svg></span>
             </div>
             <div class="cert-body">
-              <h3 class="cert-title">UI/UX Design</h3>
+              <h3 class="cert-title">n8n Course: No Code AI Agent Builder</h3>
             </div>
-            <div class="cert-foot"><span class="cert-foot-label">ISSUER:</span><span class="cert-foot-value">NOVITECH</span></div>
+            <div class="cert-foot"><span class="cert-foot-label">ISSUER:</span><span class="cert-foot-value">SIMPLILEARN</span></div>
             <span class="cert-ghost" aria-hidden="true">02</span>
+          </article>
+
+          <article class="cert-card">
+            <div class="cert-top">
+              <span class="cert-label">CERT // 03</span>
+              <span class="cert-mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" focusable="false"><path d="M3 8.5l3 3 7-7"/></svg></span>
+            </div>
+            <div class="cert-body">
+              <h3 class="cert-title">n8n Quickstart</h3>
+            </div>
+            <div class="cert-foot"><span class="cert-foot-label">ISSUER:</span><span class="cert-foot-value">n8n ACADEMY</span></div>
+            <span class="cert-ghost" aria-hidden="true">03</span>
           </article>
         </div>
       </div>
@@ -548,9 +550,9 @@
               <span class="btn-label">vishalulagu@gmail.com</span>
             </button>
             <a class="btn" href="tel:+917200706872">+91 72007 06872</a>
-            <a class="btn" href="https://github.com/vishalulagu" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-            <a class="btn" href="https://www.linkedin.com/in/vishalulagu" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
-            <a class="btn btn--resume" href="./VISHAL_Resume.pdf" download="VISHAL_Resume.pdf">Download Resume <span aria-hidden="true">↓</span></a>
+            <a class="btn" href="https://github.com/vishalulagu" target="_blank" rel="noopener noreferrer">GitHub <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
+            <a class="btn" href="https://www.linkedin.com/in/vishalulagu" target="_blank" rel="noopener noreferrer">LinkedIn <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
+            <a class="btn btn--resume" href="./VISHAL_Resume.pdf" download="VISHAL_Resume.pdf">Download Resume <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M8 3v9.5"/><path d="m4 9 4 4 4-4"/></svg></a>
           </div>
         </div>
       </div>
@@ -560,9 +562,114 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <p class="footer-copy">© 2026 VISHAL U — RAMANATHAPURAM, TAMIL NADU</p>
-      <a class="footer-top" href="#top">BACK TO TOP <span aria-hidden="true">↑</span></a>
+      <a class="footer-top" href="#top">BACK TO TOP <svg class="footer-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M8 13V3.5"/><path d="m4 7 4-4 4 4"/></svg></a>
     </div>
   </footer>
+
+  <!-- =========================================================================
+       AI Support Chatbot Overlay Widget
+       ========================================================================= -->
+  <div class="chatbot" id="chatbotWidget" data-chat-webhook="">
+    <section
+      class="chatbot-panel"
+      id="chatbotPanel"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="chatbotTitle"
+      aria-hidden="true"
+      hidden
+    >
+      <header class="chatbot-header">
+        <div class="chatbot-brand">
+          <div class="chatbot-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v3"/><rect x="10.5" y="1.5" width="3" height="2" fill="currentColor" stroke="none"/><rect x="4" y="6" width="16" height="13"/><path d="M2 10.5v4"/><path d="M22 10.5v4"/><rect x="8" y="10" width="2.2" height="2.6" fill="currentColor" stroke="none"/><rect x="13.8" y="10" width="2.2" height="2.6" fill="currentColor" stroke="none"/><path d="M8.5 15.5h7"/></svg>
+          </div>
+          <div class="chatbot-identity">
+            <h2 class="chatbot-title" id="chatbotTitle">PORTFOLIO ASSISTANT</h2>
+            <p class="chatbot-status">
+              <span class="chatbot-status-dot" aria-hidden="true"></span>
+              <span>ONLINE</span>
+            </p>
+          </div>
+        </div>
+        <div class="chatbot-header-actions">
+          <button
+            class="chatbot-icon-btn"
+            id="chatbotClear"
+            type="button"
+            aria-label="Reset conversation"
+            title="Reset conversation"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button
+            class="chatbot-icon-btn"
+            id="chatbotClose"
+            type="button"
+            aria-label="Close chat"
+            title="Close chat (Esc)"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div
+        class="chatbot-messages"
+        id="chatbotMessages"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+      ></div>
+
+      <div class="chatbot-prompts" id="chatbotPrompts" aria-label="Suggested questions">
+        <button class="chatbot-chip" type="button" data-chat-prompt="Tell me about Vishal's projects">Projects</button>
+        <button class="chatbot-chip" type="button" data-chat-prompt="What are Vishal's technical skills?">Skills</button>
+        <button class="chatbot-chip" type="button" data-chat-prompt="What is Vishal's education and CGPA?">Education</button>
+        <button class="chatbot-chip" type="button" data-chat-prompt="How can I contact Vishal or download his resume?">Contact &amp; Resume</button>
+      </div>
+
+      <form class="chatbot-form" id="chatbotForm" novalidate>
+        <label class="sr-only" for="chatbotInput">Ask Vishal's AI assistant</label>
+        <textarea
+          class="chatbot-input"
+          id="chatbotInput"
+          rows="1"
+          maxlength="500"
+          placeholder="Ask about projects, skills, resume..."
+          autocomplete="off"
+        ></textarea>
+        <button
+          class="chatbot-send"
+          id="chatbotSend"
+          type="submit"
+          aria-label="Send message"
+          title="Send message"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <button
+      class="chatbot-launcher"
+      id="chatbotLauncher"
+      type="button"
+      aria-label="Open AI support chat"
+      aria-expanded="false"
+      aria-controls="chatbotPanel"
+    >
+      <span class="chatbot-launcher-icon chatbot-launcher-icon--chat" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v3"/><rect x="10.5" y="1.5" width="3" height="2" fill="currentColor" stroke="none"/><rect x="4" y="6" width="16" height="13"/><path d="M2 10.5v4"/><path d="M22 10.5v4"/><rect x="8" y="10" width="2.2" height="2.6" fill="currentColor" stroke="none"/><rect x="13.8" y="10" width="2.2" height="2.6" fill="currentColor" stroke="none"/><path d="M8.5 15.5h7"/></svg>
+      </span>
+      <span class="chatbot-launcher-icon chatbot-launcher-icon--close" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </span>
+      <span class="chatbot-launcher-label">MEET Mr.HIT</span>
+      <span class="chatbot-launcher-dot" aria-hidden="true"></span>
+    </button>
+  </div>
 
   <div class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>

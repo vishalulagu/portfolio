@@ -679,4 +679,793 @@
 
     startTypingWhenFontReady();
   })();
+
+  /* ------------------------------------------------------------------------
+     AI Support Chatbot Overlay
+     ------------------------------------------------------------------------ */
+
+  (function initChatbot() {
+    var widget = document.getElementById("chatbotWidget");
+    var panel = document.getElementById("chatbotPanel");
+    var launcher = document.getElementById("chatbotLauncher");
+    var closeBtn = document.getElementById("chatbotClose");
+    var clearBtn = document.getElementById("chatbotClear");
+    var messagesEl = document.getElementById("chatbotMessages");
+    var promptsEl = document.getElementById("chatbotPrompts");
+    var form = document.getElementById("chatbotForm");
+    var input = document.getElementById("chatbotInput");
+    var sendBtn = document.getElementById("chatbotSend");
+
+    if (!widget || !panel || !launcher || !messagesEl || !form || !input || !sendBtn) return;
+
+    var launcherLabel = launcher.querySelector(".chatbot-launcher-label");
+    var defaultLauncherLabel = launcherLabel ? launcherLabel.textContent : "AI SUPPORT";
+    var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var isOpen = false;
+    var isReplying = false;
+    var closeTimer = null;
+    var replyTimer = null;
+    var typingNode = null;
+    var conversationEpoch = 0;
+    var history = [];
+    var sessionId = "chat-" + Math.random().toString(36).slice(2, 10);
+
+    var TECH_CATALOG = [
+      { key: "python", label: "Python", note: "Core language for AI agents, FastAPI backends, and CLI tooling (used in Agent MINI)." },
+      { key: "fastapi", label: "FastAPI", note: "Used for building Python web APIs and AI service backends." },
+      { key: "openai", label: "OpenAI API", note: "Used in Agent MINI for autonomous reasoning and tool calling." },
+      { key: "groq", label: "Groq", note: "Used with LangGraph in Vishal's RAG learning and study assistant." },
+      { key: "langgraph", label: "LangGraph", note: "Used for building his RAG-based learning and study assistant." },
+      { key: "langchain", label: "LangChain", note: "Part of his Agentic AI and LLM application toolkit." },
+      { key: "rag", label: "RAG", note: "Built a RAG-based learning and study assistant using LangGraph and Groq." },
+      { key: "quantization", label: "Quantization", note: "Part of his applied LLM optimization skillset." },
+      { key: "mcp", label: "MCP", note: "Model Context Protocol integration for agent tooling." },
+      { key: "n8n", label: "n8n", note: "Used for AI automation workflows and connected to HOOKCHAT." },
+      { key: "html", label: "HTML", note: "Used across web interfaces including HOOKCHAT and this portfolio." },
+      { key: "css", label: "CSS", note: "Used for responsive layouts and Swiss editorial UI styling." },
+      { key: "javascript", label: "JavaScript", note: "Used for interactive frontends such as HOOKCHAT and this portfolio." },
+      { key: "figma", label: "Figma", note: "Used for UI/UX design." },
+      { key: "docker", label: "Docker", note: "Used for containerizing Python services and developer tooling." },
+      { key: "git", label: "Git", note: "Daily version control across all repositories." },
+      { key: "github", label: "GitHub", note: "Hosts his open-source work at github.com/vishalulagu." },
+      { key: "uv", label: "uv", note: "Fast Python packaging and environment management." }
+    ];
+
+    function getWebhookUrl() {
+      var fromGlobal =
+        window.PORTFOLIO_CHAT_CONFIG &&
+        typeof window.PORTFOLIO_CHAT_CONFIG.webhookUrl === "string"
+          ? window.PORTFOLIO_CHAT_CONFIG.webhookUrl
+          : "";
+      var fromAttr = widget.getAttribute("data-chat-webhook") || "";
+      return (fromGlobal || fromAttr).trim();
+    }
+
+    function formatTime() {
+      try {
+        return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      } catch (err) {
+        return "NOW";
+      }
+    }
+
+    function scrollToBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function updateSendState() {
+      sendBtn.disabled = isReplying || !input.value.trim();
+    }
+
+    function autoResizeInput() {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 96) + "px";
+      updateSendState();
+    }
+
+    function createArrowIcon(kind) {
+      var ns = "http://www.w3.org/2000/svg";
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("width", "12");
+      svg.setAttribute("height", "12");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.9");
+      svg.setAttribute("stroke-linecap", "square");
+      svg.setAttribute("stroke-linejoin", "miter");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("class", "chatbot-action-icon");
+
+      if (kind === "down") {
+        var p1 = document.createElementNS(ns, "path");
+        p1.setAttribute("d", "M8 3v9.5");
+        var p2 = document.createElementNS(ns, "path");
+        p2.setAttribute("d", "m4 9 4 4 4-4");
+        svg.appendChild(p1);
+        svg.appendChild(p2);
+      } else {
+        var d1 = document.createElementNS(ns, "path");
+        d1.setAttribute("d", "M4.5 11.5 11.5 4.5");
+        var d2 = document.createElementNS(ns, "path");
+        d2.setAttribute("d", "M5.5 4.5h6v6");
+        svg.appendChild(d1);
+        svg.appendChild(d2);
+      }
+      return svg;
+    }
+
+    function createActionElement(action) {
+      if (action.type === "copy") {
+        var copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "chatbot-action-btn";
+        copyBtn.textContent = action.label;
+        copyBtn.addEventListener("click", function () {
+          var value = action.value || "vishalulagu@gmail.com";
+          writeClipboard(value)
+            .then(function () {
+              copyBtn.textContent = "COPIED ✓";
+              showToast("EMAIL COPIED TO CLIPBOARD");
+              window.setTimeout(function () {
+                copyBtn.textContent = action.label;
+              }, 1600);
+            })
+            .catch(function () {
+              showToast("COPY FAILED — EMAIL: " + value);
+            });
+        });
+        return copyBtn;
+      }
+
+      if (action.type === "prompt") {
+        var promptBtn = document.createElement("button");
+        promptBtn.type = "button";
+        promptBtn.className = "chatbot-action-btn";
+        promptBtn.textContent = action.label;
+        promptBtn.addEventListener("click", function () {
+          submitUserMessage(action.prompt || action.label);
+        });
+        return promptBtn;
+      }
+
+      var link = document.createElement("a");
+      link.className = "chatbot-action-btn";
+      link.href = action.href;
+      link.appendChild(document.createTextNode(action.label));
+
+      var iconKind = action.icon || (action.type === "external" ? "up-right" : (action.type === "download" ? "down" : ""));
+      if (iconKind) {
+        link.appendChild(createArrowIcon(iconKind));
+      }
+
+      if (action.type === "external") {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      } else if (action.type === "download") {
+        link.setAttribute("download", action.filename || "VISHAL_Resume.pdf");
+      } else if (action.type === "anchor") {
+        link.addEventListener("click", function () {
+          if (window.innerWidth <= 560) {
+            setOpen(false, false);
+          }
+        });
+      }
+
+      return link;
+    }
+
+    function appendMessage(sender, payload) {
+      var wrapper = document.createElement("div");
+      wrapper.className = "chatbot-msg chatbot-msg--" + sender;
+
+      var meta = document.createElement("div");
+      meta.className = "chatbot-msg-meta";
+      meta.textContent = (sender === "bot" ? "VISHAL AI" : "YOU") + " · " + formatTime();
+      wrapper.appendChild(meta);
+
+      var bubble = document.createElement("div");
+      bubble.className = "chatbot-bubble";
+
+      if (typeof payload === "string") {
+        var pSingle = document.createElement("p");
+        pSingle.textContent = payload;
+        bubble.appendChild(pSingle);
+      } else {
+        if (Array.isArray(payload.paragraphs)) {
+          payload.paragraphs.forEach(function (text) {
+            if (!text) return;
+            var p = document.createElement("p");
+            p.textContent = text;
+            bubble.appendChild(p);
+          });
+        }
+
+        if (Array.isArray(payload.bullets) && payload.bullets.length) {
+          var ul = document.createElement("ul");
+          payload.bullets.forEach(function (item) {
+            var li = document.createElement("li");
+            if (typeof item === "string") {
+              li.textContent = item;
+            } else {
+              if (item.label) {
+                var strong = document.createElement("strong");
+                strong.textContent = item.label + ": ";
+                li.appendChild(strong);
+              }
+              li.appendChild(document.createTextNode(item.text || ""));
+            }
+            ul.appendChild(li);
+          });
+          bubble.appendChild(ul);
+        }
+
+        if (Array.isArray(payload.actions) && payload.actions.length) {
+          var actionsWrap = document.createElement("div");
+          actionsWrap.className = "chatbot-msg-actions";
+          payload.actions.forEach(function (action) {
+            actionsWrap.appendChild(createActionElement(action));
+          });
+          bubble.appendChild(actionsWrap);
+        }
+      }
+
+      wrapper.appendChild(bubble);
+      messagesEl.appendChild(wrapper);
+      scrollToBottom();
+      return wrapper;
+    }
+
+    function showTypingIndicator() {
+      removeTypingIndicator();
+      var wrapper = document.createElement("div");
+      wrapper.className = "chatbot-msg chatbot-msg--bot";
+      wrapper.setAttribute("aria-label", "Assistant is typing");
+
+      var meta = document.createElement("div");
+      meta.className = "chatbot-msg-meta";
+      meta.textContent = "VISHAL AI · TYPING";
+      wrapper.appendChild(meta);
+
+      var bubble = document.createElement("div");
+      bubble.className = "chatbot-bubble";
+
+      var dots = document.createElement("div");
+      dots.className = "chatbot-typing";
+      dots.appendChild(document.createElement("span"));
+      dots.appendChild(document.createElement("span"));
+      dots.appendChild(document.createElement("span"));
+      bubble.appendChild(dots);
+
+      wrapper.appendChild(bubble);
+      messagesEl.appendChild(wrapper);
+      typingNode = wrapper;
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      if (typingNode && typingNode.parentNode) {
+        typingNode.parentNode.removeChild(typingNode);
+      }
+      typingNode = null;
+    }
+
+    function detectMentionedTech(normalized) {
+      var matches = [];
+      TECH_CATALOG.forEach(function (item) {
+        var escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        var regex = new RegExp("(?:^|\\b)" + escaped + "(?:\\b|$)", "i");
+        if (regex.test(normalized)) {
+          matches.push(item);
+        }
+      });
+      return matches;
+    }
+
+    function hasAny(text, terms) {
+      for (var i = 0; i < terms.length; i++) {
+        if (text.indexOf(terms[i]) !== -1) return true;
+      }
+      return false;
+    }
+
+    function hasWord(text, words) {
+      for (var i = 0; i < words.length; i++) {
+        var escaped = words[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp("(?:^|\\b)" + escaped + "(?:\\b|$)", "i").test(text)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function generateLocalReply(rawQuery) {
+      var text = rawQuery.toLowerCase().replace(/\s+/g, " ").trim();
+      var mentionedTech = detectMentionedTech(text);
+
+      // 1. Greetings (when short or purely a greeting)
+      if (
+        hasWord(text, ["hi", "hello", "hey", "hii", "helo", "vanakkam", "namaste", "howdy", "yo"]) &&
+        text.split(" ").length <= 4 &&
+        !hasAny(text, ["project", "skill", "contact", "resume", "education", "about", "hire"])
+      ) {
+        return {
+          paragraphs: [
+            "Hello! I'm Vishal's AI portfolio assistant. Ask me anything about his projects, AI/Python skills, education, certifications, or how to get in touch."
+          ],
+          actions: [
+            { label: "Projects", type: "prompt", prompt: "Tell me about Vishal's projects" },
+            { label: "Skills", type: "prompt", prompt: "What are Vishal's technical skills?" },
+            { label: "Resume", type: "download", href: "./VISHAL_Resume.pdf", filename: "VISHAL_Resume.pdf" }
+          ]
+        };
+      }
+
+      // 2. Thanks / closing
+      if (
+        hasWord(text, ["thanks", "thank", "thx", "ty", "nandri", "bye", "goodbye", "cool", "awesome", "great"]) &&
+        text.split(" ").length <= 5 &&
+        !hasAny(text, ["project", "skill", "contact", "resume", "email"])
+      ) {
+        return {
+          paragraphs: [
+            "Glad to help! If you'd like to collaborate, discuss an AI/Python role, or review his resume, feel free to reach out anytime."
+          ],
+          actions: [
+            { label: "Copy Email", type: "copy", value: "vishalulagu@gmail.com" },
+            { label: "LinkedIn", type: "external", href: "https://www.linkedin.com/in/vishalulagu" }
+          ]
+        };
+      }
+
+      // 3. Specific project: Agent MINI
+      if (hasAny(text, ["agent mini", "agent-mini", "cli assistant", "command-line", "command line", "pdf generation"])) {
+        return {
+          paragraphs: [
+            "AGENT MINI (Sept 2026) is Vishal's Python-based autonomous command-line AI assistant built with the OpenAI API and Rich."
+          ],
+          bullets: [
+            { label: "Tool Calling", text: "Web research, file management, code execution, terminal operations, and PDF generation." },
+            { label: "Reliability", text: "Multi-provider LLM support, confirmation prompts for sensitive actions, session management, and error-recovery workflows." }
+          ],
+          actions: [
+            { label: "Source Code", type: "external", href: "https://github.com/vishalulagu/Agent-MINI" },
+            { label: "View Projects", type: "anchor", icon: "down", href: "#projects" }
+          ]
+        };
+      }
+
+      // 4. Specific project: HOOKCHAT
+      if (hasAny(text, ["hookchat", "hook chat", "webhook", "vercel", "cors"])) {
+        return {
+          paragraphs: [
+            "HOOKCHAT (May 2026) is a web-based chat dashboard Vishal built using HTML, CSS, and JavaScript to connect to and manage n8n AI webhook assistants."
+          ],
+          bullets: [
+            { label: "Deployment", text: "Deployed live on Vercel with clean webhook integration, CORS handling, and request/response management." }
+          ],
+          actions: [
+            { label: "Live Demo", type: "external", href: "https://hookchat-teal.vercel.app" },
+            { label: "Source Code", type: "external", href: "https://github.com/vishal-ai-user/HOOKCHAT" }
+          ]
+        };
+      }
+
+      // 5. Current / In-progress AI builds (RAG, LangGraph, Student Portal)
+      if (hasAny(text, ["student portal", "ocr", "currently building", "working on", "upcoming"]) ||
+          (hasWord(text, ["rag", "langgraph", "groq"]) && !hasAny(text, ["skill", "skills", "stack"]))) {
+        return {
+          paragraphs: [
+            "Alongside his shipped repositories, Vishal works on practical end-to-end AI systems:"
+          ],
+          bullets: [
+            { label: "RAG Study Assistant", text: "Learning and study assistant built with LangGraph and Groq." },
+            { label: "Fresher Student Portal", text: "Currently building an all-in-one portal with an AI support agent, CGPA and OCR tools, and a study assistant." }
+          ],
+          actions: [
+            { label: "About Section", type: "anchor", href: "#about" },
+            { label: "Shipped Projects", type: "prompt", prompt: "Tell me about Vishal's shipped projects" }
+          ]
+        };
+      }
+
+      // 6. All Projects
+      if (hasAny(text, ["project", "projects", "built", "shipped", "demo", "portfolio work", "pannirukaru", "apps"])) {
+        return {
+          paragraphs: [
+            "Vishal has shipped two highlighted end-to-end projects and is actively building AI student tooling:"
+          ],
+          bullets: [
+            { label: "01 · AGENT MINI", text: "Autonomous Python CLI AI assistant (OpenAI API, Rich) with tool-calling for research, files, terminal, code execution, and PDFs." },
+            { label: "02 · HOOKCHAT", text: "n8n AI webhook chat dashboard (HTML/CSS/JS) deployed on Vercel with CORS and request/response handling." },
+            { label: "In Progress", text: "RAG study assistant (LangGraph + Groq) and a fresher student portal with AI support, CGPA, and OCR tools." }
+          ],
+          actions: [
+            { label: "Jump to Projects", type: "anchor", href: "#projects" },
+            { label: "HOOKCHAT Demo", type: "external", href: "https://hookchat-teal.vercel.app" },
+            { label: "Agent MINI Repo", type: "external", href: "https://github.com/vishalulagu/Agent-MINI" }
+          ]
+        };
+      }
+
+      // 7. Resume / CV
+      if (hasAny(text, ["resume", "cv", "download"])) {
+        return {
+          paragraphs: [
+            "You can download Vishal's latest PDF resume directly below. It covers his B.E. CSE academics (7.5 CGPA), technical stack, AGENT MINI, HOOKCHAT, and certifications."
+          ],
+          actions: [
+            { label: "Download Resume", type: "download", href: "./VISHAL_Resume.pdf", filename: "VISHAL_Resume.pdf" },
+            { label: "Contact Section", type: "anchor", href: "#contact" }
+          ]
+        };
+      }
+
+      // 8. Hiring / Availability / Roles
+      if (hasAny(text, ["hire", "hiring", "job", "jobs", "intern", "internship", "opportunity", "opportunities", "available", "availability", "open to", "fresher", "recruit", "role", "roles", "velai"])) {
+        return {
+          paragraphs: [
+            "Yes — Vishal is open to AI Engineering, Python Developer, and AI Automation opportunities (internships and entry-level roles)."
+          ],
+          bullets: [
+            { label: "Strengths", text: "End-to-end execution from Python/FastAPI backends and tool-calling agents to n8n workflows and clean UI/UX." },
+            { label: "Location", text: "Ramanathapuram, Tamil Nadu (B.E. CSE Final Year, graduating July 2027)." }
+          ],
+          actions: [
+            { label: "Copy Email", type: "copy", value: "vishalulagu@gmail.com" },
+            { label: "Download Resume", type: "download", href: "./VISHAL_Resume.pdf", filename: "VISHAL_Resume.pdf" },
+            { label: "LinkedIn", type: "external", href: "https://www.linkedin.com/in/vishalulagu" }
+          ]
+        };
+      }
+
+      // 9. Contact / Socials / Phone / Email
+      if (hasAny(text, ["contact", "email", "mail", "gmail", "phone", "call", "number", "mobile", "reach", "linkedin", "socials", "connect", "talk"]) ||
+          (hasWord(text, ["github"]) && !hasAny(text, ["skill", "skills", "tool"]))) {
+        return {
+          paragraphs: [
+            "Here's how you can reach Vishal directly:"
+          ],
+          bullets: [
+            { label: "Email", text: "vishalulagu@gmail.com" },
+            { label: "Phone", text: "+91 72007 06872" },
+            { label: "Location", text: "Ramanathapuram, Tamil Nadu — 623525" }
+          ],
+          actions: [
+            { label: "Copy Email", type: "copy", value: "vishalulagu@gmail.com" },
+            { label: "GitHub", type: "external", href: "https://github.com/vishalulagu" },
+            { label: "LinkedIn", type: "external", href: "https://www.linkedin.com/in/vishalulagu" },
+            { label: "Download Resume", type: "download", href: "./VISHAL_Resume.pdf", filename: "VISHAL_Resume.pdf" }
+          ]
+        };
+      }
+
+      // 10. Education & CGPA
+      if (hasAny(text, ["education", "college", "university", "degree", "cgpa", "gpa", "dindigul", "graduation", "graduate", "2027", "academic", "study"]) ||
+          hasWord(text, ["be", "b.e", "cse"])) {
+        return {
+          paragraphs: [
+            "Vishal is a Final-Year Computer Science and Engineering student:"
+          ],
+          bullets: [
+            { label: "Degree", text: "B.E. in Computer Science and Engineering (Aug 2023 – Jul 2027 Expected)" },
+            { label: "Institution", text: "University College of Engineering, Dindigul" },
+            { label: "CGPA", text: "7.5 / 10" }
+          ],
+          actions: [
+            { label: "About Section", type: "anchor", href: "#about" },
+            { label: "Certifications", type: "prompt", prompt: "What certifications does Vishal have?" }
+          ]
+        };
+      }
+
+      // 11. Certifications
+      if (hasAny(text, ["cert", "certificate", "certificates", "certification", "certifications", "simplilearn", "novitech", "credential"])) {
+        return {
+          paragraphs: [
+            "Vishal holds two verified certifications supporting both backend Python engineering and product UI/UX:"
+          ],
+          bullets: [
+            { label: "CERT 01", text: "Programming with Python 3.X — Simplilearn" },
+            { label: "CERT 02", text: "UI/UX Design — NoviTech" }
+          ],
+          actions: [
+            { label: "Jump to Certifications", type: "anchor", href: "#certifications" }
+          ]
+        };
+      }
+
+      // 12. Specific tech question or general Skills
+      if (mentionedTech.length > 0 && !hasAny(text, ["all skills", "technical skills"])) {
+        var names = mentionedTech.map(function (t) { return t.label; }).join(", ");
+        var techBullets = mentionedTech.slice(0, 4).map(function (t) {
+          return { label: t.label, text: t.note };
+        });
+        return {
+          paragraphs: [
+            "Yes — Vishal works with " + names + "."
+          ],
+          bullets: techBullets,
+          actions: [
+            { label: "All 12 Skills", type: "anchor", href: "#skills" },
+            { label: "View Projects", type: "anchor", href: "#projects" }
+          ]
+        };
+      }
+
+      if (hasAny(text, ["skill", "skills", "stack", "tech", "technologies", "tools", "languages", "expertise", "know", "frontend", "backend", "ui/ux", "design"])) {
+        return {
+          paragraphs: [
+            "Vishal's stack spans 12 core portfolio skills across AI automation, web UI, and developer tooling:"
+          ],
+          bullets: [
+            { label: "AI & Automation", text: "Python, FastAPI, LangChain, LangGraph, n8n (plus RAG, Quantization, MCP)." },
+            { label: "Web & UI/UX", text: "HTML, CSS, JavaScript, Figma." },
+            { label: "Tools & Platforms", text: "Docker, Git, GitHub, uv." }
+          ],
+          actions: [
+            { label: "Jump to Skills", type: "anchor", href: "#skills" },
+            { label: "See Projects", type: "prompt", prompt: "Tell me about Vishal's projects" }
+          ]
+        };
+      }
+
+      // 13. About / Bio / Location / DOB
+      if (hasAny(text, ["who is", "about", "vishal", "bio", "background", "introduce", "profile", "where", "location", "ramanathapuram", "tamil nadu", "dob", "birth", "age"])) {
+        return {
+          paragraphs: [
+            "Vishal U (born 27/08/2005) is a Final-Year B.E. CSE student and Python/AI developer from Ramanathapuram, Tamil Nadu.",
+            "He focuses on taking AI ideas from architecture to working products—designing tool-calling agents, integrating LLMs, automating workflows with n8n, and shipping clean web interfaces."
+          ],
+          actions: [
+            { label: "About Section", type: "anchor", href: "#about" },
+            { label: "View Projects", type: "anchor", href: "#projects" },
+            { label: "Contact", type: "prompt", prompt: "How can I contact Vishal?" }
+          ]
+        };
+      }
+
+      // 14. Help / Capabilities
+      if (hasAny(text, ["help", "what can you", "options", "menu", "support"])) {
+        return {
+          paragraphs: [
+            "I can answer questions about Vishal's portfolio in seconds. Try asking about:"
+          ],
+          bullets: [
+            { label: "Projects", text: "AGENT MINI, HOOKCHAT live demo, or his LangGraph/RAG work." },
+            { label: "Skills", text: "Python, FastAPI, n8n, Docker, LangGraph, Figma, or specific tools." },
+            { label: "Background", text: "Education (7.5 CGPA), certifications, availability, or resume." }
+          ],
+          actions: [
+            { label: "Projects", type: "prompt", prompt: "Tell me about Vishal's projects" },
+            { label: "Skills", type: "prompt", prompt: "What are Vishal's technical skills?" },
+            { label: "Contact", type: "prompt", prompt: "How can I contact Vishal?" }
+          ]
+        };
+      }
+
+      // 15. Smart Fallback
+      return {
+        paragraphs: [
+          "I'm Vishal's portfolio support assistant, so I specialize in questions about his AI projects, Python/automation skills, education, certifications, and hiring contact details.",
+          "Try one of the quick topics below, or reach out to Vishal directly."
+        ],
+        actions: [
+          { label: "Projects", type: "prompt", prompt: "Tell me about Vishal's projects" },
+          { label: "Skills", type: "prompt", prompt: "What are Vishal's technical skills?" },
+          { label: "Copy Email", type: "copy", value: "vishalulagu@gmail.com" },
+          { label: "Download Resume", type: "download", href: "./VISHAL_Resume.pdf", filename: "VISHAL_Resume.pdf" }
+        ]
+      };
+    }
+
+    function requestWebhookReply(query, webhookUrl) {
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timeoutId = controller
+        ? window.setTimeout(function () { controller.abort(); }, 12000)
+        : null;
+
+      return fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: query,
+          sessionId: sessionId,
+          history: history.slice(-8)
+        }),
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("Webhook HTTP " + res.status);
+          return res.text();
+        })
+        .then(function (rawText) {
+          var replyText = rawText;
+          try {
+            var json = JSON.parse(rawText);
+            if (typeof json === "string") {
+              replyText = json;
+            } else if (json && typeof json === "object") {
+              replyText =
+                json.reply ||
+                json.output ||
+                json.response ||
+                json.text ||
+                json.message ||
+                "";
+            }
+          } catch (e) {
+            // Keep rawText if response was plain text
+          }
+
+          replyText = String(replyText || "").trim();
+          if (!replyText) throw new Error("Empty webhook response");
+
+          var parts = replyText
+            .split(/\n{2,}/)
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+
+          return { paragraphs: parts.length ? parts : [replyText] };
+        })
+        .finally(function () {
+          if (timeoutId) window.clearTimeout(timeoutId);
+        });
+    }
+
+    function renderWelcome() {
+      messagesEl.innerHTML = "";
+      history = [];
+      appendMessage("bot", {
+        paragraphs: [
+          "Hi! I'm Vishal's AI Portfolio Assistant. Ask me about his AI agents, n8n automation work, technical skills, education, or resume."
+        ],
+        actions: [
+          { label: "View Projects", type: "anchor", href: "#projects" },
+          { label: "Download Resume", type: "download", href: "./VISHAL_Resume.pdf", filename: "VISHAL_Resume.pdf" }
+        ]
+      });
+    }
+
+    function submitUserMessage(rawText) {
+      var query = (rawText || "").trim();
+      if (!query || isReplying) return;
+
+      if (!isOpen) setOpen(true, false);
+
+      appendMessage("user", query);
+      history.push({ role: "user", content: query });
+
+      input.value = "";
+      autoResizeInput();
+
+      isReplying = true;
+      updateSendState();
+      showTypingIndicator();
+
+      var webhookUrl = getWebhookUrl();
+      var currentEpoch = conversationEpoch;
+      if (webhookUrl) {
+        requestWebhookReply(query, webhookUrl)
+          .catch(function () {
+            return generateLocalReply(query);
+          })
+          .then(function (replyPayload) {
+            if (currentEpoch !== conversationEpoch) return;
+            removeTypingIndicator();
+            appendMessage("bot", replyPayload);
+            if (replyPayload && Array.isArray(replyPayload.paragraphs)) {
+              history.push({ role: "assistant", content: replyPayload.paragraphs.join(" ") });
+            }
+            isReplying = false;
+            updateSendState();
+          });
+        return;
+      }
+
+      var delay = prefersReducedMotion ? 80 : (320 + Math.floor(Math.random() * 200));
+      window.clearTimeout(replyTimer);
+      replyTimer = window.setTimeout(function () {
+        if (currentEpoch !== conversationEpoch) return;
+        var replyPayload = generateLocalReply(query);
+        removeTypingIndicator();
+        appendMessage("bot", replyPayload);
+        if (replyPayload && Array.isArray(replyPayload.paragraphs)) {
+          history.push({ role: "assistant", content: replyPayload.paragraphs.join(" ") });
+        }
+        isReplying = false;
+        updateSendState();
+      }, delay);
+    }
+
+    function setOpen(open, restoreFocus) {
+      if (open === isOpen) return;
+      isOpen = open;
+      window.clearTimeout(closeTimer);
+
+      widget.classList.toggle("is-open", open);
+      launcher.setAttribute("aria-expanded", String(open));
+      launcher.setAttribute("aria-label", open ? "Close AI support chat" : "Open AI support chat");
+      if (launcherLabel) launcherLabel.textContent = open ? "CLOSE" : defaultLauncherLabel;
+
+      if (open) {
+        panel.hidden = false;
+        panel.setAttribute("aria-hidden", "false");
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            panel.classList.add("is-visible");
+          });
+        });
+        scrollToBottom();
+        window.setTimeout(function () {
+          if (isOpen) input.focus({ preventScroll: true });
+        }, prefersReducedMotion ? 10 : 120);
+      } else {
+        if (restoreFocus || panel.contains(document.activeElement)) {
+          launcher.focus({ preventScroll: true });
+        }
+        panel.setAttribute("aria-hidden", "true");
+        panel.classList.remove("is-visible");
+        closeTimer = window.setTimeout(
+          function () {
+            if (!isOpen) panel.hidden = true;
+          },
+          prefersReducedMotion ? 10 : 220
+        );
+      }
+    }
+
+    launcher.addEventListener("click", function () {
+      setOpen(!isOpen, false);
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        setOpen(false, true);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        conversationEpoch += 1;
+        window.clearTimeout(replyTimer);
+        isReplying = false;
+        removeTypingIndicator();
+        renderWelcome();
+        updateSendState();
+        input.focus();
+      });
+    }
+
+    if (promptsEl) {
+      promptsEl.addEventListener("click", function (event) {
+        var chip = event.target.closest("[data-chat-prompt]");
+        if (!chip) return;
+        submitUserMessage(chip.getAttribute("data-chat-prompt") || chip.textContent);
+      });
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      submitUserMessage(input.value);
+    });
+
+    input.addEventListener("input", autoResizeInput);
+
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        submitUserMessage(input.value);
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && isOpen) {
+        setOpen(false, true);
+      }
+    });
+
+    renderWelcome();
+    updateSendState();
+  })();
 })();
