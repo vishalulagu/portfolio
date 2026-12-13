@@ -73,23 +73,37 @@
      ------------------------------------------------------------------------ */
 
   var spyTicking = false;
+  var cachedHeaderHeight = 0;
+  var cachedSectionTops = [];
+  var cachedScrollHeight = 0;
 
-  function setActiveSection() {
+  function measureSections() {
+    cachedHeaderHeight = header ? header.offsetHeight : 0;
+    cachedSectionTops = sections.map(function (section) {
+      return { id: section.id, top: section.offsetTop };
+    });
+    cachedScrollHeight = document.documentElement.scrollHeight;
+  }
+
+  function setActiveSection(remeasure) {
     if (!sections.length) return;
+    if (remeasure === true || !cachedSectionTops.length) {
+      measureSections();
+    }
 
-    var headerHeight = header ? header.offsetHeight : 0;
-    var line = window.scrollY + headerHeight + 140;
+    var scrollY = window.scrollY;
+    var line = scrollY + cachedHeaderHeight + 140;
     var current = "";
 
-    sections.forEach(function (section) {
-      if (section.offsetTop <= line) current = section.id;
+    cachedSectionTops.forEach(function (entry) {
+      if (entry.top <= line) current = entry.id;
     });
 
     var atBottom =
-      window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 4;
+      window.innerHeight + scrollY >=
+      cachedScrollHeight - 4;
 
-    if (atBottom) current = sections[sections.length - 1].id;
+    if (atBottom) current = cachedSectionTops[cachedSectionTops.length - 1].id;
 
     navLinks.forEach(function (link) {
       var isActive = link.getAttribute("href") === "#" + current;
@@ -106,15 +120,27 @@
     if (spyTicking) return;
     spyTicking = true;
     window.requestAnimationFrame(function () {
-      setActiveSection();
+      setActiveSection(false);
       spyTicking = false;
     });
   }
 
+  function onResizeSpy() {
+    window.requestAnimationFrame(function () {
+      setActiveSection(true);
+    });
+  }
+
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", setActiveSection);
-  window.addEventListener("load", setActiveSection);
-  setActiveSection();
+  window.addEventListener("resize", onResizeSpy, { passive: true });
+  window.addEventListener("load", function () {
+    window.requestAnimationFrame(function () {
+      setActiveSection(true);
+    });
+  });
+  window.requestAnimationFrame(function () {
+    setActiveSection(true);
+  });
 
   /* ------------------------------------------------------------------------
      Toast
@@ -288,6 +314,7 @@
           "Showing " + shown + " of " + totalSkills + " skills"
         );
       }
+      window.requestAnimationFrame(measureSections);
     });
   });
 
@@ -331,17 +358,26 @@
     var FLIP_STIFFNESS = 0.075;
     var FLIP_DAMPING = 0.76;
 
-    var portraitLanyard = document.querySelector(".portrait-lanyard");
+    var lanyardWidth = 260;
+    var lanyardHeight = 120;
+
+    function measureLanyard() {
+      if (!portraitLanyard) return;
+      var rect = portraitLanyard.getBoundingClientRect();
+      if (rect.width > 0) lanyardWidth = rect.width;
+      if (rect.height > 0) lanyardHeight = rect.height;
+    }
+
+    window.requestAnimationFrame(measureLanyard);
+    window.addEventListener("resize", function () {
+      window.requestAnimationFrame(measureLanyard);
+    }, { passive: true });
 
     function renderLanyard(cardX, cardY, angleZ) {
       if (!strapLeft || !strapRight || !portraitLanyard) return;
 
-      var lanyardRect = portraitLanyard.getBoundingClientRect();
-      var lWidth = lanyardRect.width || 260;
-      var lHeight = lanyardRect.height || 120;
-
-      var scaleX = 260 / lWidth;
-      var scaleY = 120 / lHeight;
+      var scaleX = 260 / (lanyardWidth || 260);
+      var scaleY = 120 / (lanyardHeight || 120);
 
       var svgDx = cardX * scaleX;
       var svgDy = cardY * scaleY;
@@ -472,6 +508,7 @@
     // Pointer Drag & Toss Events
     idBadge.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      measureLanyard();
       isDragging = true;
       idBadge.classList.add("is-dragging");
       try {
@@ -572,8 +609,11 @@
     if (!introOverlay || !introText) return;
 
     var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
+    var targetHash = window.location.hash;
+    var hasSectionHash = !!(targetHash && targetHash !== "#top" && document.querySelector(targetHash));
+    if (prefersReducedMotion || hasSectionHash) {
       document.body.classList.remove("intro-active");
+      introOverlay.setAttribute("aria-hidden", "true");
       introOverlay.style.display = "none";
       window.dispatchEvent(new CustomEvent("reveal-hero"));
       return;
@@ -598,10 +638,19 @@
       timeouts = [];
     }
 
+    function onKey(event) {
+      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
+        if (event.key === " ") event.preventDefault();
+        finishAndSplit();
+      }
+    }
+
     function finishAndSplit() {
       if (isDone) return;
       isDone = true;
       clearAllTimeouts();
+      window.removeEventListener("keydown", onKey);
+      introOverlay.setAttribute("aria-hidden", "true");
 
       // Step 1: Smoothly fade out handwriting words
       introOverlay.classList.add("is-fading");
@@ -619,18 +668,15 @@
 
           // Full reveal is complete: now trigger the ID card entrance drop
           window.dispatchEvent(new CustomEvent("reveal-hero"));
-        }, 940);
+        }, 680);
         timeouts.push(cleanupTimer);
-      }, 380);
+      }, 260);
       timeouts.push(splitTimer);
     }
 
-    // Click anywhere or press any key to skip
+    // Click anywhere or press Escape / Enter / Space to skip
     introOverlay.addEventListener("click", finishAndSplit);
-    window.addEventListener("keydown", function onKey() {
-      window.removeEventListener("keydown", onKey);
-      finishAndSplit();
-    });
+    window.addEventListener("keydown", onKey);
 
     // Step 0: Fluid handwriting letter-by-letter typing
     function typeNextChar() {
@@ -641,38 +687,37 @@
 
         var char = phrase.charAt(index - 1);
         // Natural handwriting pacing with subtle jitter
-        var delay = (char === "!" || char === " ") ? 110 : (50 + Math.random() * 35);
+        var delay = (char === "!" || char === " ") ? 80 : (36 + Math.random() * 22);
         var t = window.setTimeout(typeNextChar, delay);
         timeouts.push(t);
       } else {
-        // Finished writing! Wait 2 seconds as requested ("aprom 2 sec wait aagittu")
+        // Finished writing -> brief pause before reveal
         var waitT = window.setTimeout(function () {
           finishAndSplit();
-        }, 2000);
+        }, 750);
         timeouts.push(waitT);
       }
     }
 
-    // Wait until Caveat handwritten font is 100% loaded before writing first character.
-    // This completely eliminates FOUT (Flash of Unstyled Text) where standard font shifts to handwriting mid-animation.
+    // Wait briefly for preloaded Caveat font before writing first character
     function startTypingWhenFontReady() {
       if (document.fonts && document.fonts.load) {
         Promise.race([
           document.fonts.load('700 32px Caveat'),
-          new Promise(function (resolve) { window.setTimeout(resolve, 600); })
+          new Promise(function (resolve) { window.setTimeout(resolve, 250); })
         ]).then(function () {
           if (!isDone) {
-            var t = window.setTimeout(typeNextChar, 160);
+            var t = window.setTimeout(typeNextChar, 90);
             timeouts.push(t);
           }
         }).catch(function () {
           if (!isDone) {
-            var t = window.setTimeout(typeNextChar, 160);
+            var t = window.setTimeout(typeNextChar, 90);
             timeouts.push(t);
           }
         });
       } else {
-        var startT = window.setTimeout(typeNextChar, 250);
+        var startT = window.setTimeout(typeNextChar, 120);
         timeouts.push(startT);
       }
     }

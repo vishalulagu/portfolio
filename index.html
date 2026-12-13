@@ -9,19 +9,22 @@
   <meta property="og:title" content="Vishal U — Aspiring AI Engineer / Python">
   <meta property="og:description" content="Python, agentic AI, and automation. Selected projects, technical skills, and contact.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="./vishalprofile1.jpg">
+  <meta property="og:image" content="https://vishalportfolio-ashy.vercel.app/vishalprofile.webp">
+  <meta property="og:image:alt" content="Portrait of Vishal U">
+  <meta property="og:url" content="https://vishalportfolio-ashy.vercel.app/">
+  <link rel="canonical" href="https://vishalportfolio-ashy.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vishal U — Aspiring AI Engineer / Python">
   <meta name="twitter:description" content="Python, agentic AI, and automation. Selected projects, technical skills, and contact.">
+  <meta name="twitter:image" content="https://vishalportfolio-ashy.vercel.app/vishalprofile.webp">
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="apple-touch-icon" href="./favicon.png">
   <link rel="preload" href="./caveat-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/Inter-Latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/OpenMono-Medium.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/OpenMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="./vishalprofile.webp" imagesrcset="./vishalprofile-400.webp 400w, ./vishalprofile.webp 680w" imagesizes="(max-width: 560px) 260px, (max-width: 980px) 300px, 340px" fetchpriority="high">
   <link rel="stylesheet" href="./styles.css">
   <script src="./script.js" defer></script>
   <script type="application/ld+json">
@@ -29,6 +32,8 @@
       "@context": "https://schema.org",
       "@type": "Person",
       "name": "Vishal U",
+      "url": "https://vishalportfolio-ashy.vercel.app/",
+      "image": "https://vishalportfolio-ashy.vercel.app/vishalprofile.webp",
       "jobTitle": "Aspiring AI Engineer",
       "email": "mailto:vishalulagu@gmail.com",
       "address": {
@@ -49,7 +54,7 @@
   <!-- =========================================================================
        Intro Splash Animation (Hello! Professionals -> Center Split Reveal)
        ========================================================================= -->
-  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Welcome Intro">
+  <div id="introOverlay" class="intro-overlay" role="region" aria-label="Welcome Intro">
     <div class="intro-curtain intro-curtain--top" aria-hidden="true"></div>
     <div class="intro-curtain intro-curtain--bottom" aria-hidden="true"></div>
     <div class="intro-stage" id="introStage">
@@ -64,7 +69,7 @@
 
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="wordmark" href="#top" aria-label="Vishal U — back to top">VISHAL's PORTFOLIO</a>
+      <a class="wordmark" href="#top" aria-label="VISHAL's PORTFOLIO — back to top">VISHAL's PORTFOLIO</a>
 
       <nav class="nav-desktop" aria-label="Primary">
         <a class="nav-link" data-nav href="#about">ABOUT</a>
@@ -175,7 +180,7 @@
               <!-- Front Face -->
               <div class="card-face card-face--front">
                 <div class="portrait-media">
-                  <img class="portrait-img" src="./vishalprofile.webp" alt="Portrait of Vishal U" width="500" height="500" fetchpriority="high" decoding="async" draggable="false">
+                  <img class="portrait-img" src="./vishalprofile.webp" srcset="./vishalprofile-400.webp 400w, ./vishalprofile.webp 680w" sizes="(max-width: 560px) 260px, (max-width: 980px) 300px, 340px" alt="Portrait of Vishal U" width="680" height="680" fetchpriority="high" decoding="async" draggable="false">
                 </div>
                 <figcaption class="portrait-caption"><span>JUST CLICK ME</span><span>- VISHAL U</span></figcaption>
               </div>
@@ -319,7 +324,7 @@
             </div>
             <div class="rail-meta-item">
               <span class="rail-meta-label">EDUCATION</span>
-              <span class="rail-meta-value">B.E. Computer Science (Final Year)<br>University College of Engineering, Dindigul</span>
+              <span class="rail-meta-value">B.E. Computer Science (Final Year) <br>University College of Engineering, Dindigul</span>
             </div>
             <div class="rail-meta-item">
               <span class="rail-meta-label">LOCATION</span>
@@ -328,7 +333,7 @@
           </div>
         </div>
         <div class="about-body">
-          <h2 id="about-title">Practical AI,<br>built end to end.</h2>
+          <h2 id="about-title">Practical AI, <br>built end to end.</h2>
           <div class="about-copy">
             <p>I'm a Computer Science student from Tamil Nadu who builds AI agents and automation tools with Python. I like taking a problem from idea to a working, deployed product: designing the agent, connecting the tools, and putting it behind a clean interface.</p>
             <p>My projects include a RAG-based learning and study assistant built with LangGraph and Groq, and a tool-calling AI agent. I'm currently building a student portal with an AI support agent, CGPA and OCR tools, and a study assistant, so freshers can find everything in one place.</p>
@@ -491,7 +496,7 @@
             <p class="section-label">04 / CERTIFICATIONS</p>
             <h2 id="certifications-title">Certified foundations.</h2>
           </div>
-          <p class="head-note">CREDENTIALS / 02</p>
+          <p class="head-note">CREDENTIALS / 03</p>
         </div>
 
         <div class="cert-grid">

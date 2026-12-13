@@ -4,6 +4,15 @@
    ========================================================================== */
 
 @font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./fonts/Inter-Latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
   font-family: "Caveat";
   font-style: normal;
   font-weight: 700;
@@ -434,9 +443,17 @@ svg {
   transform: translateY(-6.25px) rotate(-45deg);
 }
 
+.menu-toggle:active,
+.menu-toggle.is-clicked {
+  background: var(--paper);
+  color: var(--ink);
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
 .menu-toggle:active .menu-icon span,
 .menu-toggle.is-clicked .menu-icon span {
-  background: var(--paper);
+  background: var(--ink);
 }
 
 .mobile-drawer {
@@ -809,7 +826,7 @@ svg {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #777777;
+  color: #595959;
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -867,7 +884,7 @@ svg {
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: #888888;
+  color: #595959;
 }
 
 .portrait-media {
@@ -1923,6 +1940,7 @@ h2 {
 .footer-inner {
   min-height: 64px;
   padding-block: 18px;
+  padding-right: max(var(--gutter), 236px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2374,7 +2392,9 @@ h2 {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    padding-block: 18px;
+    padding-top: 18px;
+    padding-right: var(--gutter);
+    padding-bottom: 78px;
   }
 }
 
@@ -2496,7 +2516,7 @@ h2 {
   height: calc(50% + 1px);
   background: #000000;
   will-change: transform;
-  transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1);
+  transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1);
   z-index: 1;
   border: none;
   outline: none;
@@ -2536,14 +2556,18 @@ h2 {
   width: 100%;
   max-width: 90vw;
   transition:
-    opacity 0.4s ease,
-    transform 0.4s ease;
+    opacity 0.24s ease,
+    transform 0.24s ease;
 }
 
 /* Fade out handwriting text before split */
 .intro-overlay.is-fading .intro-stage {
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.96);
+}
+
+.intro-overlay.is-split .intro-stage {
+  display: none;
 }
 
 .intro-text-box {
@@ -2584,15 +2608,16 @@ h2 {
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+  color: #A8A8A8;
   margin: 0;
-  opacity: 0;
-  animation: intro-hint-fadein 0.8s ease forwards 1.2s;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  opacity: 1;
+  animation: intro-hint-fadein 0.8s ease forwards 0.5s;
+  transition: color 0.2s ease;
 }
 
 @keyframes intro-hint-fadein {
-  to { opacity: 0.75; }
+  from { color: #909090; }
+  to { color: #D4D4D4; }
 }
 
 @media (hover: hover) and (pointer: fine) {
