@@ -733,6 +733,7 @@
     var widget = document.getElementById("chatbotWidget");
     var panel = document.getElementById("chatbotPanel");
     var launcher = document.getElementById("chatbotLauncher");
+    var launcherAvatar = document.getElementById("chatbotLauncherAvatar");
     var closeBtn = document.getElementById("chatbotClose");
     var clearBtn = document.getElementById("chatbotClear");
     var messagesEl = document.getElementById("chatbotMessages");
@@ -749,9 +750,12 @@
     var THREAD_STORAGE_KEY = "mr_hit_thread_id";
     var REQUEST_TIMEOUT_MS = 30000;
     var HEALTH_TIMEOUT_MS = 5000;
+    var IDLE_AVATAR_SRC = "./public/mrhit-idle.gif";
+    var WORKING_AVATAR_SRC = "./public/mrhit-working.gif";
 
-    var launcherLabel = launcher.querySelector(".chatbot-launcher-label");
-    var defaultLauncherLabel = launcherLabel ? launcherLabel.textContent : "MEET Mr.HIT";
+    var workingAvatarPreload = new Image();
+    workingAvatarPreload.src = WORKING_AVATAR_SRC;
+
     var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var promptChips = promptsEl
       ? Array.prototype.slice.call(promptsEl.querySelectorAll("[data-chat-prompt]"))
@@ -1514,11 +1518,22 @@
       });
     }
 
+    function setLauncherWorking(working) {
+      launcher.classList.toggle("is-working", !!working);
+      if (launcherAvatar) {
+        var targetSrc = working ? WORKING_AVATAR_SRC : IDLE_AVATAR_SRC;
+        if (launcherAvatar.getAttribute("src") !== targetSrc) {
+          launcherAvatar.setAttribute("src", targetSrc);
+        }
+      }
+    }
+
     function dispatchChatRequest(query) {
       var threadId = getOrCreateThreadId();
       var currentEpoch = conversationEpoch;
 
       isReplying = true;
+      setLauncherWorking(true);
       messagesEl.setAttribute("aria-busy", "true");
       updateSendState();
       showTypingIndicator();
@@ -1545,6 +1560,7 @@
         .finally(function () {
           if (currentEpoch !== conversationEpoch) return;
           isReplying = false;
+          setLauncherWorking(false);
           messagesEl.removeAttribute("aria-busy");
           updateSendState();
         });
@@ -1572,7 +1588,6 @@
       widget.classList.toggle("is-open", open);
       launcher.setAttribute("aria-expanded", String(open));
       launcher.setAttribute("aria-label", open ? "Close AI support chat" : "Open AI support chat");
-      if (launcherLabel) launcherLabel.textContent = open ? "CLOSE" : defaultLauncherLabel;
 
       if (open) {
         panel.hidden = false;
@@ -1622,6 +1637,7 @@
           activeRequestController = null;
         }
         isReplying = false;
+        setLauncherWorking(false);
         messagesEl.removeAttribute("aria-busy");
         removeTypingIndicator();
         resetThreadId();
