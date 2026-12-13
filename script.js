@@ -748,7 +748,7 @@
 
     var DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
     var THREAD_STORAGE_KEY = "mr_hit_thread_id";
-    var REQUEST_TIMEOUT_MS = 30000;
+    var REQUEST_TIMEOUT_MS = 90000;
     var HEALTH_TIMEOUT_MS = 5000;
     var IDLE_AVATAR_SRC = "./public/mrhit-idle.gif";
     var WORKING_AVATAR_SRC = "./public/mrhit-working.gif";
@@ -766,6 +766,8 @@
     var closeTimer = null;
     var typingNode = null;
     var activeRequestController = null;
+    var activeHealthController = null;
+    var healthEpoch = 0;
     var conversationEpoch = 0;
     var memoryThreadId = "";
 
@@ -862,19 +864,30 @@
       }
     }
 
-    function checkBackendHealth() {
+    function checkBackendHealth(forceChecking) {
       var apiBaseUrl = getApiBaseUrl();
+      healthEpoch += 1;
+      var currentHealthEpoch = healthEpoch;
+
+      if (activeHealthController) {
+        activeHealthController.abort();
+        activeHealthController = null;
+      }
+
       var controller = typeof AbortController === "function" ? new AbortController() : null;
       var timeoutId = controller
         ? window.setTimeout(function () { controller.abort(); }, HEALTH_TIMEOUT_MS)
         : null;
 
-      if (statusTextEl && statusTextEl.textContent !== "ONLINE") {
+      activeHealthController = controller;
+
+      if (forceChecking || (statusTextEl && statusTextEl.textContent !== "ONLINE")) {
         setHealthStatus("checking");
       }
 
       return fetch(apiBaseUrl + "/health", {
         method: "GET",
+        cache: "no-store",
         headers: { "Accept": "application/json" },
         signal: controller ? controller.signal : undefined
       })
@@ -883,6 +896,7 @@
           return res.json();
         })
         .then(function (data) {
+          if (currentHealthEpoch !== healthEpoch) return false;
           if (data && data.health === "200 OK") {
             setHealthStatus("online");
             return true;
@@ -890,12 +904,19 @@
           setHealthStatus("offline");
           return false;
         })
-        .catch(function () {
+        .catch(function (err) {
+          if (currentHealthEpoch !== healthEpoch) return false;
+          if (err && err.name === "AbortError" && activeHealthController !== controller) {
+            return false;
+          }
           setHealthStatus("offline");
           return false;
         })
         .finally(function () {
           if (timeoutId) window.clearTimeout(timeoutId);
+          if (activeHealthController === controller) {
+            activeHealthController = null;
+          }
         });
     }
 
@@ -1643,6 +1664,7 @@
         resetThreadId();
         renderWelcome();
         updateSendState();
+        checkBackendHealth(true);
         input.focus();
       });
     }
