@@ -852,6 +852,19 @@
       return freshId;
     }
 
+    function isLoopbackApiUrl(url) {
+      return /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(String(url || "").trim());
+    }
+
+    function isLocalOrigin() {
+      var host = (window.location && window.location.hostname) || "";
+      return !host || host === "localhost" || host === "127.0.0.1" || host === "::1";
+    }
+
+    function shouldSkipBackgroundHealthProbe() {
+      return !isLocalOrigin() && isLoopbackApiUrl(getApiBaseUrl());
+    }
+
     function setHealthStatus(state) {
       if (!statusEl || !statusTextEl) return;
       statusEl.classList.toggle("is-offline", state === "offline");
@@ -929,6 +942,7 @@
     }
 
     function scrollToBottom() {
+      if (!isOpen || panel.hidden) return;
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
@@ -1477,6 +1491,10 @@
                   : "API error (HTTP " + res.status + ")"
               );
               apiErr.isHttpError = true;
+              if (res.status === 502 || res.status === 503 || res.status === 504) {
+                apiErr.isNetworkError = true;
+                setHealthStatus("offline");
+              }
               throw apiErr;
             });
           }
@@ -1569,6 +1587,13 @@
           if (currentEpoch !== conversationEpoch) return;
           if (err && err.name === "AbortError") return;
           removeTypingIndicator();
+          if (err && err.isNetworkError) {
+            appendMessage("bot", {
+              markdown:
+                "Sorry, I'm having trouble connecting right now. Please try again in a moment, or contact Vishal directly at [vishalulagu@gmail.com](mailto:vishalulagu@gmail.com)."
+            });
+            return;
+          }
           appendMessage("error", {
             paragraphs: [
               (err && err.message) || "Something went wrong while contacting Mr.HIT."
@@ -1614,13 +1639,17 @@
         panel.hidden = false;
         panel.setAttribute("aria-hidden", "false");
         window.requestAnimationFrame(function () {
+          scrollToBottom();
           window.requestAnimationFrame(function () {
             panel.classList.add("is-visible");
           });
         });
-        scrollToBottom();
         if (!isReplying) {
-          checkBackendHealth();
+          if (shouldSkipBackgroundHealthProbe()) {
+            setHealthStatus("offline");
+          } else {
+            checkBackendHealth();
+          }
         }
         window.setTimeout(function () {
           if (isOpen) input.focus({ preventScroll: true });
@@ -1700,6 +1729,10 @@
     getOrCreateThreadId();
     renderWelcome();
     updateSendState();
-    checkBackendHealth();
+    if (shouldSkipBackgroundHealthProbe()) {
+      setHealthStatus("offline");
+    } else {
+      checkBackendHealth();
+    }
   })();
 })();

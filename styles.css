@@ -1735,6 +1735,18 @@ h2 {
   gap: 24px;
 }
 
+@media (min-width: 980px) {
+  .cert-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 721px) and (max-width: 979px) {
+  .cert-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 .cert-card {
   position: relative;
   overflow: hidden;
@@ -1911,6 +1923,7 @@ h2 {
 }
 
 .contact-email,
+.contact-actions a[href^="tel:"],
 .btn--resume {
   grid-column: 1 / -1;
 }
@@ -2362,6 +2375,7 @@ h2 {
   }
 
   .contact-email,
+  .contact-actions a[href^="tel:"],
   .btn--resume {
     grid-column: auto;
   }
@@ -3278,6 +3292,18 @@ body.intro-active .chatbot {
 
   .chatbot-messages {
     padding: 13px 12px;
+  }
+
+  .chatbot-prompts {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  .chatbot-chip {
+    font-size: 10px;
+    padding: 5px 8px;
   }
 }
 
