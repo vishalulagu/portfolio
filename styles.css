@@ -3244,6 +3244,12 @@ body.intro-active .chatbot {
   border-color: var(--ink);
 }
 
+.chatbot-input:disabled {
+  background: #F4F4F4;
+  color: #777777;
+  cursor: not-allowed;
+}
+
 .chatbot-send {
   width: 38px;
   height: 38px;

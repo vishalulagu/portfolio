@@ -764,7 +764,6 @@
     var isOpen = false;
     var isReplying = false;
     var closeTimer = null;
-    var typingNode = null;
     var activeRequestController = null;
     var activeHealthController = null;
     var healthEpoch = 0;
@@ -947,6 +946,7 @@
     }
 
     function updateSendState() {
+      input.disabled = isReplying;
       sendBtn.disabled = isReplying || !input.value.trim();
       promptChips.forEach(function (chip) {
         chip.disabled = isReplying;
@@ -1352,6 +1352,54 @@
       }
     }
 
+    function populateBubble(bubble, payload, wrapper) {
+      if (typeof payload === "string") {
+        var pSingle = document.createElement("p");
+        pSingle.textContent = payload;
+        bubble.appendChild(pSingle);
+        return;
+      }
+
+      if (typeof payload.markdown === "string" && payload.markdown.trim()) {
+        renderMarkdownInto(bubble, payload.markdown);
+      } else if (Array.isArray(payload.paragraphs)) {
+        payload.paragraphs.forEach(function (text) {
+          if (!text) return;
+          var p = document.createElement("p");
+          p.textContent = text;
+          bubble.appendChild(p);
+        });
+      }
+
+      if (Array.isArray(payload.bullets) && payload.bullets.length) {
+        var ul = document.createElement("ul");
+        payload.bullets.forEach(function (item) {
+          var li = document.createElement("li");
+          if (typeof item === "string") {
+            li.textContent = item;
+          } else {
+            if (item.label) {
+              var strong = document.createElement("strong");
+              strong.textContent = item.label + ": ";
+              li.appendChild(strong);
+            }
+            li.appendChild(document.createTextNode(item.text || ""));
+          }
+          ul.appendChild(li);
+        });
+        bubble.appendChild(ul);
+      }
+
+      if (Array.isArray(payload.actions) && payload.actions.length) {
+        var actionsWrap = document.createElement("div");
+        actionsWrap.className = "chatbot-msg-actions";
+        payload.actions.forEach(function (action) {
+          actionsWrap.appendChild(createActionElement(action, wrapper));
+        });
+        bubble.appendChild(actionsWrap);
+      }
+    }
+
     function appendMessage(sender, payload) {
       var wrapper = document.createElement("div");
       wrapper.className = "chatbot-msg chatbot-msg--" + sender;
@@ -1364,51 +1412,7 @@
 
       var bubble = document.createElement("div");
       bubble.className = "chatbot-bubble";
-
-      if (typeof payload === "string") {
-        var pSingle = document.createElement("p");
-        pSingle.textContent = payload;
-        bubble.appendChild(pSingle);
-      } else {
-        if (typeof payload.markdown === "string" && payload.markdown.trim()) {
-          renderMarkdownInto(bubble, payload.markdown);
-        } else if (Array.isArray(payload.paragraphs)) {
-          payload.paragraphs.forEach(function (text) {
-            if (!text) return;
-            var p = document.createElement("p");
-            p.textContent = text;
-            bubble.appendChild(p);
-          });
-        }
-
-        if (Array.isArray(payload.bullets) && payload.bullets.length) {
-          var ul = document.createElement("ul");
-          payload.bullets.forEach(function (item) {
-            var li = document.createElement("li");
-            if (typeof item === "string") {
-              li.textContent = item;
-            } else {
-              if (item.label) {
-                var strong = document.createElement("strong");
-                strong.textContent = item.label + ": ";
-                li.appendChild(strong);
-              }
-              li.appendChild(document.createTextNode(item.text || ""));
-            }
-            ul.appendChild(li);
-          });
-          bubble.appendChild(ul);
-        }
-
-        if (Array.isArray(payload.actions) && payload.actions.length) {
-          var actionsWrap = document.createElement("div");
-          actionsWrap.className = "chatbot-msg-actions";
-          payload.actions.forEach(function (action) {
-            actionsWrap.appendChild(createActionElement(action, wrapper));
-          });
-          bubble.appendChild(actionsWrap);
-        }
-      }
+      populateBubble(bubble, payload, wrapper);
 
       wrapper.appendChild(bubble);
       messagesEl.appendChild(wrapper);
@@ -1416,38 +1420,251 @@
       return wrapper;
     }
 
-    function showTypingIndicator() {
-      removeTypingIndicator();
-      var wrapper = document.createElement("div");
-      wrapper.className = "chatbot-msg chatbot-msg--bot";
-      wrapper.setAttribute("aria-label", "Mr.HIT is thinking");
-
-      var meta = document.createElement("div");
-      meta.className = "chatbot-msg-meta";
-      meta.textContent = "MR.HIT · THINKING";
-      wrapper.appendChild(meta);
-
-      var bubble = document.createElement("div");
-      bubble.className = "chatbot-bubble";
-
+    function createTypingDots() {
       var dots = document.createElement("div");
       dots.className = "chatbot-typing";
       dots.appendChild(document.createElement("span"));
       dots.appendChild(document.createElement("span"));
       dots.appendChild(document.createElement("span"));
-      bubble.appendChild(dots);
+      return dots;
+    }
+
+    function createPendingBotMessage() {
+      var wrapper = document.createElement("div");
+      wrapper.className = "chatbot-msg chatbot-msg--bot";
+
+      var meta = document.createElement("div");
+      meta.className = "chatbot-msg-meta";
+      meta.textContent = "MR.HIT · " + formatTime();
+      wrapper.appendChild(meta);
+
+      var bubble = document.createElement("div");
+      bubble.className = "chatbot-bubble";
+      bubble.appendChild(createTypingDots());
 
       wrapper.appendChild(bubble);
       messagesEl.appendChild(wrapper);
-      typingNode = wrapper;
+      scrollToBottom();
+
+      return {
+        wrapper: wrapper,
+        meta: meta,
+        bubble: bubble
+      };
+    }
+
+    function renderBubbleContent(wrapper, meta, bubble, sender, payload) {
+      wrapper.className = "chatbot-msg chatbot-msg--" + sender;
+      meta.textContent = (sender === "error" ? "MR.HIT · ERROR" : "MR.HIT") + " · " + formatTime();
+      bubble.innerHTML = "";
+      populateBubble(bubble, payload, wrapper);
       scrollToBottom();
     }
 
-    function removeTypingIndicator() {
-      if (typingNode && typingNode.parentNode) {
-        typingNode.parentNode.removeChild(typingNode);
+    function buildHttpError(res) {
+      return res.text().then(function (errText) {
+        var detail = "";
+        try {
+          var errJson = JSON.parse(errText);
+          detail = errJson.detail || errJson.message || errJson.error || "";
+        } catch (parseErr) {
+          detail = errText;
+        }
+        var apiErr = new Error(
+          detail
+            ? "API error (" + res.status + "): " + String(detail).trim()
+            : "API error (HTTP " + res.status + ")"
+        );
+        apiErr.isHttpError = true;
+        if (res.status === 502 || res.status === 503 || res.status === 504) {
+          apiErr.isNetworkError = true;
+          setHealthStatus("offline");
+        }
+        return apiErr;
+      });
+    }
+
+    function normalizeRequestError(err, timedOut, apiBaseUrl) {
+      if (err && err.isStreamErrorEvent) return err;
+      if (err && err.name === "AbortError") {
+        if (timedOut) {
+          var timeoutErr = new Error(
+            "Request timed out while waiting for Mr.HIT. Please try again."
+          );
+          timeoutErr.isTimeout = true;
+          return timeoutErr;
+        }
+        return err;
       }
-      typingNode = null;
+      if (!err || !err.isHttpError) {
+        setHealthStatus("offline");
+        var netErr = new Error(
+          "Unable to reach Mr.HIT at " + apiBaseUrl + ". Make sure the FastAPI server is running."
+        );
+        netErr.isNetworkError = true;
+        return netErr;
+      }
+      return err;
+    }
+
+    function streamChatReply(prompt, threadId, callbacks) {
+      var apiBaseUrl = getApiBaseUrl();
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timedOut = false;
+      var timeoutId = null;
+
+      function refreshTimeout() {
+        if (timeoutId) window.clearTimeout(timeoutId);
+        if (!controller) return;
+        timeoutId = window.setTimeout(function () {
+          timedOut = true;
+          controller.abort();
+        }, REQUEST_TIMEOUT_MS);
+      }
+
+      activeRequestController = controller;
+      refreshTimeout();
+
+      return fetch(apiBaseUrl + "/chat/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "text/event-stream, application/json"
+        },
+        body: JSON.stringify({
+          prompt: prompt,
+          thread_id: threadId
+        }),
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function (res) {
+          if (!res.ok) {
+            return buildHttpError(res).then(function (apiErr) {
+              throw apiErr;
+            });
+          }
+          if (!res.body || typeof res.body.getReader !== "function") {
+            throw new Error("Streaming response body is unavailable.");
+          }
+
+          var reader = res.body.getReader();
+          var decoder = typeof TextDecoder === "function" ? new TextDecoder("utf-8") : null;
+          if (!decoder) {
+            throw new Error("TextDecoder is unavailable.");
+          }
+
+          var buffer = "";
+          var fullText = "";
+          var receivedAnyToken = false;
+          var streamDone = false;
+
+          function processEventBlock(block) {
+            if (!block) return;
+            var lines = block.split(/\r?\n/);
+            for (var i = 0; i < lines.length; i += 1) {
+              var line = lines[i];
+              if (!line || line.charAt(0) === ":") continue;
+              if (line.indexOf("data:") !== 0) continue;
+
+              var rawJson = line.slice(5).trim();
+              if (!rawJson || rawJson === "[DONE]") continue;
+
+              var evt;
+              try {
+                evt = JSON.parse(rawJson);
+              } catch (parseErr) {
+                continue;
+              }
+              if (!evt || typeof evt !== "object") continue;
+
+              if (typeof evt.error === "string") {
+                var sseErr = new Error(evt.error || "Something went wrong while contacting Mr.HIT.");
+                sseErr.isStreamErrorEvent = true;
+                throw sseErr;
+              }
+
+              if (typeof evt.token === "string" && evt.token.length > 0) {
+                setHealthStatus("online");
+                receivedAnyToken = true;
+                fullText += evt.token;
+                if (typeof callbacks.onToken === "function") {
+                  callbacks.onToken(evt.token, fullText);
+                }
+              }
+
+              if (evt.done === true) {
+                streamDone = true;
+                setHealthStatus("online");
+                if (typeof callbacks.onDone === "function") {
+                  callbacks.onDone(fullText);
+                }
+                return;
+              }
+            }
+          }
+
+          function pump() {
+            return reader.read().then(function (result) {
+              if (typeof callbacks.shouldAbort === "function" && callbacks.shouldAbort()) {
+                return reader.cancel().catch(function () {});
+              }
+
+              if (result.value) {
+                refreshTimeout();
+                buffer += decoder.decode(result.value, { stream: true });
+                var events = buffer.split(/\r?\n\r?\n/);
+                buffer = events.pop() || "";
+                for (var j = 0; j < events.length; j += 1) {
+                  processEventBlock(events[j]);
+                  if (streamDone) break;
+                }
+              }
+
+              if (streamDone) {
+                return reader.cancel().catch(function () {});
+              }
+
+              if (result.done) {
+                buffer += decoder.decode();
+                if (buffer.trim()) {
+                  var tailEvents = buffer.split(/\r?\n\r?\n/);
+                  for (var k = 0; k < tailEvents.length; k += 1) {
+                    processEventBlock(tailEvents[k]);
+                    if (streamDone) break;
+                  }
+                }
+                if (!receivedAnyToken) {
+                  throw new Error("Stream ended before any token arrived.");
+                }
+                if (!streamDone) {
+                  streamDone = true;
+                  setHealthStatus("online");
+                  if (typeof callbacks.onDone === "function") {
+                    callbacks.onDone(fullText);
+                  }
+                }
+                return;
+              }
+
+              return pump();
+            });
+          }
+
+          return pump().catch(function (streamErr) {
+            return reader.cancel().catch(function () {}).then(function () {
+              throw streamErr;
+            });
+          });
+        })
+        .catch(function (err) {
+          throw normalizeRequestError(err, timedOut, apiBaseUrl);
+        })
+        .finally(function () {
+          if (timeoutId) window.clearTimeout(timeoutId);
+          if (activeRequestController === controller) {
+            activeRequestController = null;
+          }
+        });
     }
 
     function requestChatReply(prompt, threadId) {
@@ -1477,24 +1694,7 @@
       })
         .then(function (res) {
           if (!res.ok) {
-            return res.text().then(function (errText) {
-              var detail = "";
-              try {
-                var errJson = JSON.parse(errText);
-                detail = errJson.detail || errJson.message || errJson.error || "";
-              } catch (parseErr) {
-                detail = errText;
-              }
-              var apiErr = new Error(
-                detail
-                  ? "API error (" + res.status + "): " + String(detail).trim()
-                  : "API error (HTTP " + res.status + ")"
-              );
-              apiErr.isHttpError = true;
-              if (res.status === 502 || res.status === 503 || res.status === 504) {
-                apiErr.isNetworkError = true;
-                setHealthStatus("offline");
-              }
+            return buildHttpError(res).then(function (apiErr) {
               throw apiErr;
             });
           }
@@ -1516,25 +1716,7 @@
           return { markdown: replyText };
         })
         .catch(function (err) {
-          if (err && err.name === "AbortError") {
-            if (timedOut) {
-              var timeoutErr = new Error(
-                "Request timed out while waiting for Mr.HIT. Please try again."
-              );
-              timeoutErr.isTimeout = true;
-              throw timeoutErr;
-            }
-            throw err;
-          }
-          if (!err || !err.isHttpError) {
-            setHealthStatus("offline");
-            var netErr = new Error(
-              "Unable to reach Mr.HIT at " + apiBaseUrl + ". Make sure the FastAPI server is running."
-            );
-            netErr.isNetworkError = true;
-            throw netErr;
-          }
-          throw err;
+          throw normalizeRequestError(err, timedOut, apiBaseUrl);
         })
         .finally(function () {
           if (timeoutId) window.clearTimeout(timeoutId);
@@ -1570,38 +1752,129 @@
     function dispatchChatRequest(query) {
       var threadId = getOrCreateThreadId();
       var currentEpoch = conversationEpoch;
+      var pending = createPendingBotMessage();
+      var streamP = null;
+      var streamedText = "";
+      var hasTokens = false;
+      var didFinish = false;
 
       isReplying = true;
       setLauncherWorking(true);
       messagesEl.setAttribute("aria-busy", "true");
       updateSendState();
-      showTypingIndicator();
 
-      requestChatReply(query, threadId)
-        .then(function (replyPayload) {
-          if (currentEpoch !== conversationEpoch) return;
-          removeTypingIndicator();
-          appendMessage("bot", replyPayload);
-        })
-        .catch(function (err) {
-          if (currentEpoch !== conversationEpoch) return;
-          if (err && err.name === "AbortError") return;
-          removeTypingIndicator();
-          if (err && err.isNetworkError) {
-            appendMessage("bot", {
-              markdown:
-                "Sorry, I'm having trouble connecting right now. Please try again in a moment, or contact Vishal directly at [vishalulagu@gmail.com](mailto:vishalulagu@gmail.com)."
+      function appendStreamToken(token) {
+        if (!streamP) {
+          pending.bubble.innerHTML = "";
+          streamP = document.createElement("p");
+          streamP.className = "chatbot-stream-text";
+          streamP.style.whiteSpace = "pre-wrap";
+          pending.bubble.appendChild(streamP);
+        }
+        streamP.appendChild(document.createTextNode(token));
+        scrollToBottom();
+      }
+
+      function renderFinalBotMarkdown(text) {
+        if (didFinish) return;
+        didFinish = true;
+        var clean = String(text || "").trim();
+        renderBubbleContent(
+          pending.wrapper,
+          pending.meta,
+          pending.bubble,
+          "bot",
+          clean ? { markdown: clean } : { paragraphs: ["No response received."] }
+        );
+      }
+
+      function handleFailure(err, retryPrompt) {
+        if (currentEpoch !== conversationEpoch) return;
+        if (err && err.name === "AbortError" && !err.isTimeout) return;
+
+        if (err && err.isStreamErrorEvent) {
+          var errMsg = err.message || "Something went wrong while contacting Mr.HIT.";
+          if (hasTokens && streamedText.trim()) {
+            renderFinalBotMarkdown(streamedText);
+            var errNote = document.createElement("p");
+            errNote.textContent = errMsg;
+            pending.bubble.appendChild(errNote);
+            scrollToBottom();
+          } else {
+            renderBubbleContent(pending.wrapper, pending.meta, pending.bubble, "bot", {
+              paragraphs: [errMsg]
             });
+          }
+          return;
+        }
+
+        if (hasTokens && streamedText.trim()) {
+          renderFinalBotMarkdown(streamedText);
+          var partialNote = document.createElement("p");
+          partialNote.textContent = (err && err.message) || "Response stream was interrupted.";
+          pending.bubble.appendChild(partialNote);
+          scrollToBottom();
+          return;
+        }
+
+        if (err && err.isNetworkError) {
+          renderBubbleContent(pending.wrapper, pending.meta, pending.bubble, "bot", {
+            markdown:
+              "Sorry, I'm having trouble connecting right now. Please try again in a moment, or contact Vishal directly at [vishalulagu@gmail.com](mailto:vishalulagu@gmail.com)."
+          });
+          return;
+        }
+
+        renderBubbleContent(pending.wrapper, pending.meta, pending.bubble, "error", {
+          paragraphs: [
+            (err && err.message) || "Something went wrong while contacting Mr.HIT."
+          ],
+          actions: [
+            { label: "Retry", type: "retry", prompt: retryPrompt }
+          ]
+        });
+      }
+
+      streamChatReply(query, threadId, {
+        onToken: function (token, accumulated) {
+          if (currentEpoch !== conversationEpoch) return;
+          hasTokens = true;
+          streamedText = accumulated;
+          appendStreamToken(token);
+        },
+        onDone: function (accumulated) {
+          if (currentEpoch !== conversationEpoch) return;
+          streamedText = accumulated;
+          renderFinalBotMarkdown(streamedText);
+        },
+        shouldAbort: function () {
+          return currentEpoch !== conversationEpoch;
+        }
+      })
+        .catch(function (streamErr) {
+          if (currentEpoch !== conversationEpoch) return;
+          if (streamErr && streamErr.name === "AbortError" && !streamErr.isTimeout) {
+            throw streamErr;
+          }
+          if (streamErr && streamErr.isStreamErrorEvent) {
+            handleFailure(streamErr, query);
             return;
           }
-          appendMessage("error", {
-            paragraphs: [
-              (err && err.message) || "Something went wrong while contacting Mr.HIT."
-            ],
-            actions: [
-              { label: "Retry", type: "retry", prompt: query }
-            ]
-          });
+          if (!hasTokens) {
+            return requestChatReply(query, threadId)
+              .then(function (replyPayload) {
+                if (currentEpoch !== conversationEpoch) return;
+                renderBubbleContent(pending.wrapper, pending.meta, pending.bubble, "bot", replyPayload);
+              })
+              .catch(function (fallbackErr) {
+                handleFailure(fallbackErr, query);
+              });
+          }
+          handleFailure(streamErr, query);
+        })
+        .catch(function (abortErr) {
+          if (abortErr && abortErr.name === "AbortError" && !abortErr.isTimeout) return;
+          handleFailure(abortErr, query);
         })
         .finally(function () {
           if (currentEpoch !== conversationEpoch) return;
@@ -1689,7 +1962,6 @@
         isReplying = false;
         setLauncherWorking(false);
         messagesEl.removeAttribute("aria-busy");
-        removeTypingIndicator();
         resetThreadId();
         renderWelcome();
         updateSendState();
