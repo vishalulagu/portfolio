@@ -2719,8 +2719,8 @@ body.intro-active .chatbot {
 
 .chatbot-panel {
   pointer-events: auto;
-  width: min(396px, calc(100vw - 48px));
-  height: min(540px, calc(100dvh - var(--header-h) - 104px));
+  width: min(460px, calc(100vw - 48px));
+  height: min(620px, calc(100dvh - var(--header-h) - 96px));
   min-height: 320px;
   background: var(--paper);
   color: var(--ink);
@@ -3291,8 +3291,8 @@ body.intro-active .chatbot {
   }
 
   .chatbot-panel {
-    width: min(372px, calc(100vw - 28px));
-    height: min(460px, calc(100dvh - var(--header-h) - 102px));
+    width: min(400px, calc(100vw - 28px));
+    height: min(520px, calc(100dvh - var(--header-h) - 94px));
     min-height: 280px;
   }
 
