@@ -1621,7 +1621,24 @@
               }
 
               if (streamDone) {
-                return reader.cancel().catch(function () {});
+                if (result.done) return;
+                // Allow the server a brief moment to close the HTTP stream naturally after {"done": true}
+                // so Chrome DevTools records a clean 200 completion instead of net::ERR_ABORTED.
+                return new Promise(function (resolve) {
+                  var drainTimer = window.setTimeout(function () {
+                    reader.cancel().catch(function () {}).then(resolve);
+                  }, 300);
+                  reader.read().then(function (tailResult) {
+                    window.clearTimeout(drainTimer);
+                    if (tailResult && !tailResult.done) {
+                      return reader.cancel().catch(function () {}).then(resolve);
+                    }
+                    resolve();
+                  }).catch(function () {
+                    window.clearTimeout(drainTimer);
+                    resolve();
+                  });
+                });
               }
 
               if (result.done) {
