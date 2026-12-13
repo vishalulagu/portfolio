@@ -63,7 +63,6 @@
   --body: #4A4A4A;
   --muted: #555555;
   --fill: #D4D4D4;
-  --dot: rgba(0, 0, 0, 0.22);
 
   --line: 1.5px solid var(--ink);
   --line-strong: 2.5px solid var(--ink);
@@ -99,9 +98,6 @@ body {
   margin: 0;
   padding-top: var(--header-h);
   background-color: var(--paper);
-  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
-  background-size: 24px 24px;
-  background-position: 0 0;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -2438,10 +2434,6 @@ h2 {
 }
 
 @media print {
-  body {
-    background-image: none;
-  }
-
   .site-header,
   .mobile-drawer,
   .toast,
@@ -2668,10 +2660,7 @@ body.intro-active .chatbot {
   background: var(--ink);
   color: var(--paper);
   border: 1.5px solid var(--paper);
-  box-shadow:
-    0 0 0 1.5px var(--ink),
-    5px 5px 0 var(--ink),
-    5px 5px 0 1.5px rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 1.5px var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
@@ -2694,10 +2683,7 @@ body.intro-active .chatbot {
 @media (hover: hover) and (pointer: fine) {
   .chatbot-launcher:hover {
     transform: translate(-2px, -2px);
-    box-shadow:
-      0 0 0 1.5px var(--ink),
-      7px 7px 0 var(--ink),
-      7px 7px 0 1.5px rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 1.5px var(--ink);
   }
 
   .chatbot-launcher:hover:active {
@@ -2750,9 +2736,7 @@ body.intro-active .chatbot {
   background: var(--paper);
   color: var(--ink);
   border: var(--line);
-  box-shadow:
-    8px 8px 0 var(--ink),
-    8px 8px 0 1.5px rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0 0 2px var(--paper);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2904,8 +2888,6 @@ body.intro-active .chatbot {
   flex-direction: column;
   gap: 14px;
   background-color: var(--paper);
-  background-image: radial-gradient(rgba(0, 0, 0, 0.13) 1px, transparent 1px);
-  background-size: 20px 20px;
   scrollbar-width: thin;
   scrollbar-color: var(--ink) #F0F0F0;
 }
@@ -3315,9 +3297,6 @@ body.intro-active .chatbot {
     width: min(372px, calc(100vw - 28px));
     height: min(460px, calc(100dvh - var(--header-h) - 86px));
     min-height: 280px;
-    box-shadow:
-      6px 6px 0 var(--ink),
-      6px 6px 0 1.5px rgba(255, 255, 255, 0.78);
   }
 
   .chatbot-messages {
