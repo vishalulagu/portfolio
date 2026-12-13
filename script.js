@@ -746,10 +746,10 @@
 
     if (!widget || !panel || !launcher || !messagesEl || !form || !input || !sendBtn) return;
 
-    var DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
+    var DEFAULT_API_BASE_URL = "https://mrhit.go.altare.global";
     var THREAD_STORAGE_KEY = "mr_hit_thread_id";
     var REQUEST_TIMEOUT_MS = 90000;
-    var HEALTH_TIMEOUT_MS = 5000;
+    var HEALTH_TIMEOUT_MS = 15000;
     var IDLE_AVATAR_SRC = "./public/mrhit-idle.gif";
     var WORKING_AVATAR_SRC = "./public/mrhit-working.gif";
 
