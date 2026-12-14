@@ -102,10 +102,10 @@
           <p class="hero-status"><span class="status-dot" aria-hidden="true"></span>HELLO, I'M </p>
           <h1 id="hero-title">VISHAL</h1>
           <p class="hero-subtitle">AI &amp; Python Developer <span class="subtitle-sep" aria-hidden="true">|</span> Final-year CSE student <span class="subtitle-sep" aria-hidden="true">|</span> Open to 2027 graduate roles</p>
-          <p class="hero-intro">I build AI agents and automation tools with Python, from tool-calling workflows to RAG-powered applications. Take a look around.</p>
+          <p class="hero-intro">I build AI applications, from RAG assistants and AI agents to n8n automations. I enjoy taking an idea all the way to a working, deployed product.</p>
 
           <div class="hero-meta" role="group" aria-label="Profile details">
-            <p class="meta-row"><span class="meta-key">ROLE —</span><span class="meta-tag">AI &amp; PYTHON DEVELOPER</span></p>
+            <p class="meta-row"><span class="meta-key">ROLE —</span><span class="meta-tag">Final-year CSE Student</span></p>
             <p class="meta-row"><span class="meta-key">FOCUS —</span><span class="meta-value">PYTHON · AGENTIC AI · AI AUTOMATION</span></p>
             <p class="meta-row"><span class="meta-key">BASED IN —</span><span class="meta-value">RAMANATHAPURAM, TAMIL NADU</span></p>
           </div>
@@ -316,12 +316,8 @@
               <span class="rail-meta-value">Python · Agentic AI · RAG · n8n Automation</span>
             </div>
             <div class="rail-meta-item">
-              <span class="rail-meta-label">TOOLS</span>
-              <span class="rail-meta-value">LangGraph · FastAPI · Groq · n8n</span>
-            </div>
-            <div class="rail-meta-item">
               <span class="rail-meta-label">EDUCATION</span>
-              <span class="rail-meta-value">B.E. Computer Science (Final Year) <br>University College of Engineering, Dindigul</span>
+              <span class="rail-meta-value">B.E. Computer Science · Expected 2027<br>University College of Engineering, Dindigul<br>CGPA: 7.5 / 10 (up to 6th semester)</span>
             </div>
             <div class="rail-meta-item">
               <span class="rail-meta-label">LOCATION</span>
@@ -334,28 +330,8 @@
           <div class="about-copy">
             <p>I'm a Computer Science student from Tamil Nadu who builds AI agents and automation tools with Python. I like taking a problem from idea to a working, deployed product: designing the agent, connecting the tools, and putting it behind a clean interface.</p>
             <p>My projects include a RAG-based learning and study assistant built with LangGraph and Groq, and a tool-calling AI agent. I'm currently building a student portal with an AI support agent, CGPA and OCR tools, and a study assistant, so freshers can find everything in one place.</p>
-            <p>I'm looking for AI and Python roles where I can build agentic systems that solve real problems, and keep learning from a strong engineering team.</p>
+            <p>Looking for an AI/Python role where I can build agent workflows on real data.</p>
           </div>
-        </div>
-      </div>
-
-      <div class="container">
-        <div class="focus-grid">
-          <article class="focus-card">
-            <h3 class="focus-title">01 // AGENTIC AI &amp; LLMS</h3>
-            <p class="focus-desc">Autonomous assistants, multi-provider LLM APIs, and structured reasoning.</p>
-            <span class="focus-mark" aria-hidden="true">+</span>
-          </article>
-          <article class="focus-card">
-            <h3 class="focus-title">02 // TOOL-CALLING &amp; N8N</h3>
-            <p class="focus-desc">Automated workflows, tool integrations, and event-driven pipelines.</p>
-            <span class="focus-mark" aria-hidden="true">+</span>
-          </article>
-          <article class="focus-card">
-            <h3 class="focus-title">03 // PYTHON &amp; AUTOMATION</h3>
-            <p class="focus-desc">FastAPI backends, CLI utilities, Dockerized tooling, and clean UI/UX.</p>
-            <span class="focus-mark" aria-hidden="true">+</span>
-          </article>
         </div>
       </div>
     </section>
@@ -457,7 +433,17 @@
                 <li>uv</li>
               </ul>
               <p class="project-summary">A terminal AI assistant that plans and completes multi-step tasks on its own (web research, multi-file coding, running code, PDF generation) and asks permission before any risky action.</p>
-              <ul class="project-points">
+              <button
+                class="project-details-toggle"
+                type="button"
+                data-project-details-toggle
+                aria-expanded="false"
+                aria-controls="agentMiniPoints"
+              >
+                <span class="project-details-toggle-label">KEY HIGHLIGHTS</span>
+                <svg class="project-details-toggle-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+              <ul class="project-points" id="agentMiniPoints" data-project-points>
                 <li>Built an autonomous agent loop with 14 tools (web search, scraping, file ops, sandboxed Python, terminal, PDF generation).</li>
                 <li>Added human-in-the-loop guardrails (approve / block / trust-for-session) and a sandbox that protects project root files.</li>
                 <li>Implemented self-healing: failed tool calls are fed back so the agent re-plans and retries.</li>
@@ -733,24 +719,27 @@
       </form>
     </section>
 
-    <button
-      class="chatbot-launcher"
-      id="chatbotLauncher"
-      type="button"
-      aria-label="Open AI support chat"
-      aria-expanded="false"
-      aria-controls="chatbotPanel"
-    >
-      <img
-        class="chatbot-launcher-avatar"
-        id="chatbotLauncherAvatar"
-        src="./public/mrhit-idle.gif"
-        alt=""
-        width="64"
-        height="64"
-        decoding="async"
+    <div class="chatbot-launcher-wrap">
+      <div class="chatbot-greeting" id="chatbotGreeting" aria-hidden="true">Hi!..👋</div>
+      <button
+        class="chatbot-launcher"
+        id="chatbotLauncher"
+        type="button"
+        aria-label="Open AI support chat"
+        aria-expanded="false"
+        aria-controls="chatbotPanel"
       >
-    </button>
+        <img
+          class="chatbot-launcher-avatar"
+          id="chatbotLauncherAvatar"
+          src="./public/mrhit-idle.gif"
+          alt=""
+          width="64"
+          height="64"
+          decoding="async"
+        >
+      </button>
+    </div>
   </div>
 
   <div

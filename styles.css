@@ -1025,7 +1025,7 @@ svg {
 .section--dark .about-grid {
   background: #000000;
   border: 1.5px solid #FFFFFF;
-  box-shadow: 6px 6px 0 #FFFFFF;
+  box-shadow: none;
   padding: clamp(28px, 4.2vw, 48px);
 }
 
@@ -1070,37 +1070,6 @@ svg {
   line-height: 1.74;
 }
 
-.section--dark .focus-card {
-  background: #000000;
-  border: 1.5px solid #FFFFFF;
-  color: #FFFFFF;
-}
-
-.section--dark .focus-title {
-  color: #FFFFFF;
-}
-
-.section--dark .focus-desc {
-  color: #B8B8B8;
-}
-
-.section--dark .focus-mark {
-  border: 1.5px solid #FFFFFF;
-  color: #FFFFFF;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .section--dark .focus-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 4px 4px 0 #FFFFFF;
-  }
-
-  .section--dark .focus-card:hover .focus-mark {
-    background: #FFFFFF;
-    color: #000000;
-  }
-}
-
 /* Projects in dark section */
 .section--dark .project-card {
   background: #000000;
@@ -1134,6 +1103,23 @@ svg {
 
 .section--dark .project-summary {
   color: #F2F2F2;
+}
+
+.section--dark .project-details-toggle {
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  color: #E2E2E2;
+}
+
+.section--dark .project-card.is-details-open .project-details-toggle {
+  border-color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+}
+
+.section--dark .project-details-toggle:focus-visible {
+  outline: 2px solid #FFFFFF;
+  outline-offset: 2px;
 }
 
 .section--dark .project-points li {
@@ -1334,69 +1320,6 @@ h2 {
   line-height: 1.72;
   color: #3A3A3A;
   text-wrap: pretty;
-}
-
-.focus-grid {
-  margin-top: clamp(40px, 5vw, 64px);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.focus-card {
-  position: relative;
-  background: var(--paper);
-  border: var(--line);
-  padding: 22px 22px 24px;
-  min-height: 168px;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
-}
-
-.focus-title {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  line-height: 1.5;
-  text-transform: uppercase;
-  padding-right: 26px;
-}
-
-.focus-desc {
-  margin-top: 16px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--body);
-  max-width: 34ch;
-}
-
-.focus-mark {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  width: 18px;
-  height: 18px;
-  border: var(--line);
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 1;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .focus-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-btn);
-  }
-
-  .focus-card:hover .focus-mark {
-    background: var(--ink);
-    color: var(--paper);
-  }
 }
 
 /* ==========================================================================
@@ -1824,13 +1747,18 @@ h2 {
   color: var(--ink);
 }
 
+.project-details-toggle {
+  display: none;
+}
+
 .project-points {
   margin-top: 22px;
   display: grid;
   gap: 10px;
 }
 
-.project-summary + .project-points {
+.project-summary + .project-points,
+.project-summary + .project-details-toggle + .project-points {
   margin-top: 16px;
 }
 
@@ -2237,14 +2165,6 @@ h2 {
     padding-top: 16px;
   }
 
-  .focus-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .focus-card {
-    min-height: 0;
-  }
-
   .skills-head {
     align-items: flex-start;
     flex-direction: column;
@@ -2314,6 +2234,49 @@ h2 {
   .project-card,
   .cert-card {
     padding: 22px;
+  }
+
+  .project-details-toggle {
+    margin-top: 16px;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .project-details-toggle-icon {
+    flex: 0 0 14px;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .project-card.is-details-open .project-details-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .project-card:has([data-project-details-toggle]) .project-points {
+    display: none;
+  }
+
+  .project-card.is-details-open:has([data-project-details-toggle]) .project-points {
+    display: grid;
+    margin-top: 14px;
+    animation: drawer-in 0.18s var(--ease) both;
+  }
+
+  .project-actions {
+    padding-top: 20px;
   }
 
   .cert-card {
@@ -2443,10 +2406,6 @@ h2 {
     line-height: 1.65;
   }
 
-  .focus-card {
-    padding: 18px 18px 20px;
-  }
-
   .skills-toolbar {
     align-items: flex-start;
     flex-direction: column;
@@ -2529,8 +2488,7 @@ h2 {
     box-shadow: 6px 6px 0 var(--ink);
   }
 
-  .section--dark .contact-panel,
-  .section--dark .about-grid {
+  .section--dark .contact-panel {
     box-shadow: 5px 5px 0 #FFFFFF;
   }
 
@@ -2828,6 +2786,68 @@ body.intro-active .chatbot {
   opacity: 0;
   visibility: hidden;
   transform: translateY(14px);
+}
+
+.chatbot-launcher-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.chatbot-greeting {
+  position: absolute;
+  right: 22px;
+  bottom: calc(100% + 12px);
+  padding: 7px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: bottom right;
+  transform: translateY(6px) scale(0.92);
+  transition:
+    opacity 0.2s var(--ease),
+    transform 0.22s var(--ease),
+    visibility 0.2s;
+}
+
+.chatbot-greeting::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--paper);
+  border-right: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.chatbot-greeting.is-visible {
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.chatbot.is-open .chatbot-greeting,
+body.intro-active .chatbot-greeting {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .chatbot-launcher {

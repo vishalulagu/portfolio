@@ -734,6 +734,7 @@
     var panel = document.getElementById("chatbotPanel");
     var launcher = document.getElementById("chatbotLauncher");
     var launcherAvatar = document.getElementById("chatbotLauncherAvatar");
+    var greetingEl = document.getElementById("chatbotGreeting");
     var closeBtn = document.getElementById("chatbotClose");
     var clearBtn = document.getElementById("chatbotClear");
     var messagesEl = document.getElementById("chatbotMessages");
@@ -750,6 +751,8 @@
     var THREAD_STORAGE_KEY = "mr_hit_thread_id";
     var REQUEST_TIMEOUT_MS = 90000;
     var HEALTH_TIMEOUT_MS = 15000;
+    var GREETING_SHOW_MS = 2000;
+    var GREETING_GAP_MS = 30000;
     var IDLE_AVATAR_SRC = "./public/mrhit-idle.gif";
     var WORKING_AVATAR_SRC = "./public/mrhit-working.gif";
 
@@ -769,6 +772,8 @@
     var healthEpoch = 0;
     var conversationEpoch = 0;
     var memoryThreadId = "";
+    var greetingTimer = null;
+    var greetingStarted = false;
 
     function getApiBaseUrl() {
       var globalConfigUrl =
@@ -1926,6 +1931,8 @@
       launcher.setAttribute("aria-label", open ? "Close AI support chat" : "Open AI support chat");
 
       if (open) {
+        clearGreetingTimer();
+        hideGreeting();
         panel.hidden = false;
         panel.setAttribute("aria-hidden", "false");
         window.requestAnimationFrame(function () {
@@ -1956,6 +1963,9 @@
           },
           prefersReducedMotion ? 10 : 220
         );
+        if (greetingStarted) {
+          scheduleNextGreeting(GREETING_GAP_MS);
+        }
       }
     }
 
@@ -2015,6 +2025,61 @@
       }
     });
 
+    function clearGreetingTimer() {
+      if (greetingTimer !== null) {
+        window.clearTimeout(greetingTimer);
+        greetingTimer = null;
+      }
+    }
+
+    function hideGreeting() {
+      if (greetingEl) greetingEl.classList.remove("is-visible");
+    }
+
+    function scheduleNextGreeting(delayMs) {
+      clearGreetingTimer();
+      if (!greetingEl) return;
+      greetingTimer = window.setTimeout(runGreetingCycle, delayMs);
+    }
+
+    function runGreetingCycle() {
+      clearGreetingTimer();
+      if (!greetingEl) return;
+
+      if (isOpen || document.hidden || document.body.classList.contains("intro-active")) {
+        hideGreeting();
+        scheduleNextGreeting(GREETING_GAP_MS);
+        return;
+      }
+
+      greetingEl.classList.add("is-visible");
+      greetingTimer = window.setTimeout(function () {
+        hideGreeting();
+        scheduleNextGreeting(GREETING_GAP_MS);
+      }, GREETING_SHOW_MS);
+    }
+
+    function startGreetingLoop() {
+      if (!greetingEl || greetingStarted) return;
+      greetingStarted = true;
+      scheduleNextGreeting(450);
+    }
+
+    if (greetingEl) {
+      greetingEl.addEventListener("click", function () {
+        setOpen(true, false);
+      });
+      window.addEventListener("pagehide", function () {
+        clearGreetingTimer();
+        hideGreeting();
+      });
+      window.addEventListener("pageshow", function (event) {
+        if (event && event.persisted && greetingStarted && !isOpen) {
+          scheduleNextGreeting(450);
+        }
+      });
+    }
+
     getOrCreateThreadId();
     renderWelcome();
     updateSendState();
@@ -2022,6 +2087,11 @@
       setHealthStatus("offline");
     } else {
       checkBackendHealth();
+    }
+    if (!document.body.classList.contains("intro-active")) {
+      startGreetingLoop();
+    } else {
+      window.addEventListener("reveal-hero", startGreetingLoop, { once: true });
     }
   })();
 
@@ -2409,6 +2479,29 @@
       container.destroySlideshow = destroy;
       goToSlide(0);
       startTimer();
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
+     Mobile Project Bullet Points Toggle
+     ------------------------------------------------------------------------ */
+
+  (function initProjectDetailsToggles() {
+    var toggles = Array.prototype.slice.call(
+      document.querySelectorAll("[data-project-details-toggle]")
+    );
+    if (!toggles.length) return;
+
+    toggles.forEach(function (button) {
+      var card = button.closest(".project-card");
+      if (!card) return;
+
+      button.addEventListener("click", function () {
+        var expanded = !card.classList.contains("is-details-open");
+        card.classList.toggle("is-details-open", expanded);
+        button.setAttribute("aria-expanded", String(expanded));
+        window.requestAnimationFrame(measureSections);
+      });
     });
   })();
 })();
