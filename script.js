@@ -2080,6 +2080,15 @@
       });
     }
 
+    var openTriggers = Array.prototype.slice.call(
+      document.querySelectorAll("[data-open-chatbot]")
+    );
+    openTriggers.forEach(function (trigger) {
+      trigger.addEventListener("click", function () {
+        setOpen(true, false);
+      });
+    });
+
     getOrCreateThreadId();
     renderWelcome();
     updateSendState();

@@ -1518,7 +1518,8 @@ h2 {
   align-items: stretch;
 }
 
-.projects-grid:has(> .project-card:only-child) {
+.projects-grid:has(> .project-card:only-child),
+.projects-grid:has(> .project-card--featured) {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -1533,6 +1534,7 @@ h2 {
 }
 
 .project-card--featured {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(290px, 34vw, 400px);
   gap: clamp(24px, 3.5vw, 42px);
@@ -1705,7 +1707,7 @@ h2 {
   font-family: var(--font-sans);
   font-size: clamp(1.6rem, 2.6vw, 2.15rem);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.08;
   letter-spacing: -0.035em;
 }
 

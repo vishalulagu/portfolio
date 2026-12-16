@@ -415,9 +415,9 @@
           <p class="section-label">03 / PROJECTS</p>
           <div class="head-line">
             <h2 id="projects-title">Built and shipped.</h2>
-            <p class="head-note">SELECTED / 01</p>
+            <p class="head-note">SELECTED / 02</p>
           </div>
-          <p class="section-intro">An autonomous command-line AI assistant built end to end with multi-provider LLMs and tool calling.</p>
+          <p class="section-intro">Two AI systems built end to end: an autonomous terminal agent and a RAG-powered portfolio assistant.</p>
         </div>
 
         <div class="projects-grid">
@@ -503,6 +503,138 @@
                       class="project-slide-img"
                       src="./public/samples/mini_project/agent-mini-4.webp"
                       alt="Agent MINI terminal - /help command menu listing session and provider controls"
+                      width="1200"
+                      height="1200"
+                      loading="lazy"
+                      decoding="async"
+                      data-slide
+                    >
+                    <span class="project-slideshow-zoom" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter"><path d="M10 2.5h3.5V6"/><path d="M13.5 2.5 9.25 6.75"/><path d="M6 13.5H2.5V10"/><path d="M2.5 13.5 6.75 9.25"/></svg>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="project-slideshow-dots" role="group" aria-label="Choose screenshot slide">
+                  <button
+                    class="project-slide-dot is-active"
+                    type="button"
+                    data-slide-dot="0"
+                    aria-label="Show slide 1 of 4"
+                    aria-pressed="true"
+                  ><span class="project-slide-dot-mark" aria-hidden="true"></span></button>
+                  <button
+                    class="project-slide-dot"
+                    type="button"
+                    data-slide-dot="1"
+                    aria-label="Show slide 2 of 4"
+                    aria-pressed="false"
+                  ><span class="project-slide-dot-mark" aria-hidden="true"></span></button>
+                  <button
+                    class="project-slide-dot"
+                    type="button"
+                    data-slide-dot="2"
+                    aria-label="Show slide 3 of 4"
+                    aria-pressed="false"
+                  ><span class="project-slide-dot-mark" aria-hidden="true"></span></button>
+                  <button
+                    class="project-slide-dot"
+                    type="button"
+                    data-slide-dot="3"
+                    aria-label="Show slide 4 of 4"
+                    aria-pressed="false"
+                  ><span class="project-slide-dot-mark" aria-hidden="true"></span></button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="project-card project-card--featured">
+            <div class="project-card-body">
+              <div class="card-meta"><span class="card-index">02</span><span class="card-date">DEC 2026</span></div>
+              <h3 class="project-title">PORTFOLIO RAG ASSISTANT (Mr.HIT)</h3>
+              <p class="project-subtitle">RAG-Powered Portfolio Assistant · AI Application</p>
+              <ul class="tech-tags" aria-label="Tech stack">
+                <li>Python</li>
+                <li>LangChain</li>
+                <li>LangGraph</li>
+                <li>FastAPI</li>
+                <li>ChromaDB</li>
+                <li>RAG</li>
+                <li>OpenAI-compatible API</li>
+              </ul>
+              <p class="project-summary">An AI assistant built into this portfolio that answers questions about my skills, projects, and education, grounded in my own documents instead of guesswork.</p>
+              <button
+                class="project-details-toggle"
+                type="button"
+                data-project-details-toggle
+                aria-expanded="false"
+                aria-controls="portfolioRagPoints"
+              >
+                <span class="project-details-toggle-label">KEY HIGHLIGHTS</span>
+                <svg class="project-details-toggle-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg>
+              </button>
+              <ul class="project-points" id="portfolioRagPoints" data-project-points>
+                <li>Built a RAG pipeline that loads portfolio documents, splits them into chunks, embeds them locally with an ONNX MiniLM model (no PyTorch), and retrieves context from ChromaDB.</li>
+                <li>Built the agent with LangGraph: tool calling (document search, current time) and per-session conversation memory.</li>
+                <li>Served it through a FastAPI backend with a health check, a rate-limited chat endpoint, and CORS, plus a CLI mode. Deployed on an Ubuntu server and connected to this portfolio.</li>
+                <li>Provider-agnostic: works with any OpenAI-compatible LLM via config, and runs on NVIDIA NIM in production.</li>
+              </ul>
+              <div class="project-actions">
+                <a class="btn" href="https://github.com/vishalulagu/portfolio_rag_pa" target="_blank" rel="noopener noreferrer">Source Code <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></a>
+                <button class="btn" type="button" data-open-chatbot>Try it Live <svg class="btn-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5"/><path d="M5.5 4.5h6v6"/></svg></button>
+              </div>
+            </div>
+
+            <div class="project-media">
+              <div
+                class="project-slideshow"
+                data-slideshow
+                data-interval="2500"
+                role="region"
+                aria-roledescription="carousel"
+                aria-label="Portfolio RAG Assistant screenshots"
+              >
+                <div class="project-slideshow-stage">
+                  <button
+                    class="project-slideshow-trigger"
+                    type="button"
+                    data-slide-open
+                    aria-label="Open Portfolio RAG Assistant screenshot viewer"
+                  >
+                    <img
+                      class="project-slide-img is-active"
+                      src="./public/samples/Portfolio-RAG-Assistant/portfolio-rag-1.webp"
+                      alt="Mr.HIT Portfolio Assistant - welcome screen showing ONLINE status, quick prompts, and action links"
+                      width="1200"
+                      height="1200"
+                      decoding="async"
+                      data-slide
+                    >
+                    <img
+                      class="project-slide-img"
+                      src="./public/samples/Portfolio-RAG-Assistant/portfolio-rag-2.webp"
+                      alt="Mr.HIT Portfolio Assistant - answering a question about Vishal's projects with formatted Markdown"
+                      width="1200"
+                      height="1200"
+                      loading="lazy"
+                      decoding="async"
+                      data-slide
+                    >
+                    <img
+                      class="project-slide-img"
+                      src="./public/samples/Portfolio-RAG-Assistant/portfolio-rag-3.webp"
+                      alt="Mr.HIT Portfolio Assistant - grounded contact details and resume response"
+                      width="1200"
+                      height="1200"
+                      loading="lazy"
+                      decoding="async"
+                      data-slide
+                    >
+                    <img
+                      class="project-slide-img"
+                      src="./public/samples/Portfolio-RAG-Assistant/portfolio-rag-4.webp"
+                      alt="Mr.HIT Portfolio Assistant - character mascot wearing headphones and sunglasses at a laptop"
                       width="1200"
                       height="1200"
                       loading="lazy"
