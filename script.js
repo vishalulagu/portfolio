@@ -951,7 +951,6 @@
     }
 
     function updateSendState() {
-      input.disabled = isReplying;
       sendBtn.disabled = isReplying || !input.value.trim();
       promptChips.forEach(function (chip) {
         chip.disabled = isReplying;
@@ -2166,20 +2165,47 @@
         var chip = event.target.closest("[data-chat-prompt]");
         if (!chip || chip.disabled) return;
         submitUserMessage(chip.getAttribute("data-chat-prompt") || chip.textContent);
+        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          input.focus({ preventScroll: true });
+        }
       });
     }
 
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       submitUserMessage(input.value);
+      input.focus({ preventScroll: true });
     });
 
-    input.addEventListener("input", autoResizeInput);
+    var blockNextEnterNewline = false;
+
+    input.addEventListener("input", function () {
+      if (blockNextEnterNewline) {
+        blockNextEnterNewline = false;
+        if (input.value === "\n" || input.value === "\r\n") {
+          input.value = "";
+        }
+      }
+      autoResizeInput();
+    });
+
+    input.addEventListener("beforeinput", function (event) {
+      if (blockNextEnterNewline && event.inputType === "insertLineBreak") {
+        event.preventDefault();
+        blockNextEnterNewline = false;
+      }
+    });
 
     input.addEventListener("keydown", function (event) {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
         event.preventDefault();
+        blockNextEnterNewline = true;
         submitUserMessage(input.value);
+        window.setTimeout(function () {
+          blockNextEnterNewline = false;
+        }, 50);
+      } else {
+        blockNextEnterNewline = false;
       }
     });
 
