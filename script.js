@@ -1278,7 +1278,11 @@
           continue;
         }
         if (ch === "`") {
-          inCode = !inCode;
+          if (inCode) {
+            inCode = false;
+          } else if (trimmed.indexOf("`", i + 1) !== -1) {
+            inCode = true;
+          }
           current += ch;
           i += 1;
           continue;
