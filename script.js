@@ -1095,6 +1095,17 @@
       while (i < str.length) {
         var rest = str.slice(i);
 
+        // 0. Explicit HTML line break inside Markdown (e.g. inside table cells)
+        if (str.charAt(i) === "<") {
+          var brMatch = rest.match(/^<br\s*\/?>/i);
+          if (brMatch) {
+            flushText();
+            parent.appendChild(document.createElement("br"));
+            i += brMatch[0].length;
+            continue;
+          }
+        }
+
         // 1. Inline code: `code`
         if (str.charAt(i) === "`") {
           var codeMatch = rest.match(/^`([^`\n]+)`/);
@@ -1237,14 +1248,99 @@
       flushText();
     }
 
-    function isBlockStarter(line) {
+    function splitTableRow(line) {
+      var trimmed = String(line || "").trim();
+      if (!trimmed || trimmed.indexOf("|") === -1) return null;
+
+      if (trimmed.charAt(0) === "|") {
+        trimmed = trimmed.slice(1);
+      }
+      if (trimmed.length > 0 && trimmed.charAt(trimmed.length - 1) === "|") {
+        var backslashes = 0;
+        for (var b = trimmed.length - 2; b >= 0 && trimmed.charAt(b) === "\\"; b -= 1) {
+          backslashes += 1;
+        }
+        if (backslashes % 2 === 0) {
+          trimmed = trimmed.slice(0, -1);
+        }
+      }
+
+      var cells = [];
+      var current = "";
+      var inCode = false;
+      var i = 0;
+
+      while (i < trimmed.length) {
+        var ch = trimmed.charAt(i);
+        if (ch === "\\" && i + 1 < trimmed.length && trimmed.charAt(i + 1) === "|") {
+          current += "|";
+          i += 2;
+          continue;
+        }
+        if (ch === "`") {
+          inCode = !inCode;
+          current += ch;
+          i += 1;
+          continue;
+        }
+        if (ch === "|" && !inCode) {
+          cells.push(current.trim());
+          current = "";
+          i += 1;
+          continue;
+        }
+        current += ch;
+        i += 1;
+      }
+
+      cells.push(current.trim());
+      return cells;
+    }
+
+    function parseTableAlignments(line) {
+      var trimmed = String(line || "").trim();
+      if (!trimmed || trimmed.indexOf("|") === -1) return null;
+      var cells = splitTableRow(trimmed);
+      if (!cells || !cells.length) return null;
+
+      var alignments = [];
+      for (var i = 0; i < cells.length; i += 1) {
+        var cell = cells[i];
+        if (!/^:?-{1,}:?$/.test(cell)) {
+          return null;
+        }
+        var startsColon = cell.charAt(0) === ":";
+        var endsColon = cell.charAt(cell.length - 1) === ":";
+        if (startsColon && endsColon) {
+          alignments.push("center");
+        } else if (endsColon) {
+          alignments.push("right");
+        } else if (startsColon) {
+          alignments.push("left");
+        } else {
+          alignments.push("");
+        }
+      }
+      return alignments;
+    }
+
+    function isTableStart(lines, idx) {
+      if (!lines || idx + 1 >= lines.length) return false;
+      var headerCells = splitTableRow(lines[idx]);
+      if (!headerCells || !headerCells.length) return false;
+      var alignments = parseTableAlignments(lines[idx + 1]);
+      return !!(alignments && alignments.length === headerCells.length);
+    }
+
+    function isBlockStarter(line, idx, lines) {
       return (
         /^```/.test(line) ||
         /^#{1,6}\s+/.test(line) ||
         /^(?:---+|___+|\*\*\*+)\s*$/.test(line) ||
         /^>\s?/.test(line) ||
         /^\s*[-*+]\s+/.test(line) ||
-        /^\s*\d+[.)]\s+/.test(line)
+        /^\s*\d+[.)]\s+/.test(line) ||
+        (lines ? isTableStart(lines, idx) : false)
       );
     }
 
@@ -1345,9 +1441,73 @@
           continue;
         }
 
+        // Markdown table (header row + delimiter row + body rows)
+        if (isTableStart(lines, idx)) {
+          var headerCells = splitTableRow(lines[idx]);
+          var alignments = parseTableAlignments(lines[idx + 1]);
+          idx += 2;
+
+          var tableWrap = document.createElement("div");
+          tableWrap.className = "chatbot-table-wrap";
+
+          var table = document.createElement("table");
+          table.className = "chatbot-md-table";
+
+          var thead = document.createElement("thead");
+          var headRow = document.createElement("tr");
+          headerCells.forEach(function (cellText, colIdx) {
+            var th = document.createElement("th");
+            th.setAttribute("scope", "col");
+            if (alignments[colIdx]) {
+              th.style.textAlign = alignments[colIdx];
+            }
+            appendInlineMarkdown(th, cellText);
+            headRow.appendChild(th);
+          });
+          thead.appendChild(headRow);
+          table.appendChild(thead);
+
+          var tbody = document.createElement("tbody");
+          while (idx < lines.length && lines[idx].trim()) {
+            if (/^```/.test(lines[idx]) ||
+                /^#{1,6}\s+/.test(lines[idx]) ||
+                /^(?:---+|___+|\*\*\*+)\s*$/.test(lines[idx]) ||
+                /^>\s?/.test(lines[idx]) ||
+                /^\s*[-*+]\s+/.test(lines[idx]) ||
+                /^\s*\d+[.)]\s+/.test(lines[idx])) {
+              break;
+            }
+            var rowCells = splitTableRow(lines[idx]);
+            if (!rowCells) break;
+
+            var tr = document.createElement("tr");
+            for (var c = 0; c < alignments.length; c += 1) {
+              var td = document.createElement("td");
+              if (alignments[c]) {
+                td.style.textAlign = alignments[c];
+              }
+              var value = c < rowCells.length ? rowCells[c] : "";
+              if (value) {
+                appendInlineMarkdown(td, value);
+              }
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+            idx += 1;
+          }
+
+          if (tbody.childNodes.length) {
+            table.appendChild(tbody);
+          }
+
+          tableWrap.appendChild(table);
+          container.appendChild(tableWrap);
+          continue;
+        }
+
         // Paragraph
         var paraLines = [];
-        while (idx < lines.length && lines[idx].trim() && !isBlockStarter(lines[idx])) {
+        while (idx < lines.length && lines[idx].trim() && !isBlockStarter(lines[idx], idx, lines)) {
           paraLines.push(lines[idx]);
           idx += 1;
         }
